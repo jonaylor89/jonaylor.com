@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../assets/images/johannes.jpg";
 import Footer from "../components/Footer.astro";
 import Navigation from "../components/Navigation.astro";
 import NewsletterSignup from "../components/NewsletterSignup.astro";
@@ -12,12 +14,27 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <Navigation />
   
   <main class="max-w-3xl mx-auto px-5 md:px-10 py-10">
-    <section class="mb-12">
-      <h1 class="text-4xl font-bold mb-4">Johannes Naylor</h1>
-      <p class="text-xl mb-4">Grüß Gott 👋</p>
-      <p class="text-lg leading-relaxed mb-4">
-        I'm Johannes Naylor, an engineer and entrepreneur from Virginia who likes to build cool things.
-      </p>
+    <section class="mb-12 flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-4xl font-bold mb-4">Johannes Naylor</h1>
+        <p class="text-xl mb-4">Grüß Gott 👋</p>
+        <p class="text-lg leading-relaxed mb-4">
+          I'm Johannes Naylor, an engineer and entrepreneur from Virginia who likes to build cool things.
+        </p>
+      </div>
+      <Image
+        src={portrait}
+        alt="Johannes Naylor wearing sunglasses at a café in Marseille"
+        width={160}
+        height={160}
+        widths={[160, 320, 480]}
+        sizes="160px"
+        format="avif"
+        quality={70}
+        loading="eager"
+        fetchpriority="high"
+        class="size-32 sm:size-40 shrink-0 rounded-lg object-cover"
+      />
     </section>
 
     <section class="mb-12">
