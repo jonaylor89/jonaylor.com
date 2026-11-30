@@ -34,6 +34,18 @@ pnpm dev
 pnpm --filter site build
 ```
 
+## Analytics
+
+The shared `BaseLayout.astro` loads Plausible's outbound-link tracking extension for
+`jonaylor.com`. External links (including GitHub, social profiles, booking links,
+and other subdomains) emit `Outbound Link: Click` with the destination in the `url`
+property. Internal links remain ordinary pageviews.
+
+In Plausible, add a custom-event goal named **`Outbound Link: Click`** if it is not
+already present. Select that goal to inspect destination URLs and the pages and
+referrers driving clicks. Tracking starts after deployment; it is not retroactive.
+Outbound events count toward Plausible's billable usage. Localhost is not tracked.
+
 ## Content
 
 Blog posts are in `src/content/posts/` as MDX files.
