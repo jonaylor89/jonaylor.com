@@ -4,9 +4,27 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "*.json"
+      - "*.ts"
+      - "*.js"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/biome.yml"
   pull_request:
     branches:
       - main
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "*.json"
+      - "*.ts"
+      - "*.js"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/biome.yml"
 
 permissions:
   contents: read

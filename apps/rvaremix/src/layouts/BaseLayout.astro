@@ -1,12 +1,20 @@
 ---
-import '../styles/global.css';
-import { getImage } from 'astro:assets';
-import pacmanBackgroundSrc from '../assets/pacman-background.jpeg';
-import socialImageSrc from '../assets/rva_remix_header.png';
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import pacmanBackgroundSrc from "../assets/pacman-background.jpeg";
+import socialImageSrc from "../assets/rva_remix_header.png";
 
-const { title = 'RVA Remix Competition', description = 'RVA Remix Competition is an in-person remix competition for music creators in Richmond, Virginia.' } = Astro.props;
-const pacmanBackground = await getImage({ src: pacmanBackgroundSrc, format: 'webp' });
-const socialImage = await getImage({ src: socialImageSrc, width: 1200, height: 630, format: 'png' });
+const {
+	title = "RVA Remix Competition",
+	description = "RVA Remix Competition is an in-person remix competition for music creators in Richmond, Virginia.",
+} = Astro.props;
+const pacmanBackground = await getImage({ src: pacmanBackgroundSrc, format: "webp" });
+const socialImage = await getImage({
+	src: socialImageSrc,
+	width: 1200,
+	height: 630,
+	format: "png",
+});
 ---
 <!doctype html>
 <html lang="en">

@@ -5,23 +5,19 @@
 ## Linting & Formatting
 - This monorepo uses **Biome** (not ESLint) for ultra-fast linting and formatting.
 - Before committing: run `pnpm lint` to check for issues, `pnpm lint:fix` to auto-fix, and `pnpm format` to format code.
-- Biome checks are configured in `biome.json` at the root and apply to `apps/blog` and `apps/linktree`.
-- Legacy apps (www, resume, gm) are excluded from linting.
+- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, and `packages/download-gate`.
+- Other workspace apps (`bryansbirthday`, `fuego`, `paperclock`, `parlo`, `pngdb`, `pokemon-yellow`, `saintjohn`) are excluded from root Biome checks.
 
-## Blog app (apps/blog)
+## Main site (apps/site)
 - Astro site—stick to existing Astro patterns and keep changes minimal.
 - QA (in order):
-  1. `pnpm --filter blog lint` - Check for linting issues
-  2. `pnpm --filter blog build` - Ensure build passes
-  3. `pnpm --filter blog test` - Run Playwright tests (if applicable)
-- Visual/E2E: if Playwright is set up, start `pnpm --filter blog dev` and run `pnpm --filter blog test`; if not set up, say so.
+  1. `pnpm --filter site lint` - Check for linting issues
+  2. `pnpm --filter site build` - Ensure build passes
+  3. `pnpm --filter site test` - Run Playwright tests
 
-## Linktree app (apps/linktree)
-- Astro site—follow existing patterns.
-- QA (in order):
-  1. `pnpm --filter linktree lint` - Check for linting issues
-  2. `pnpm --filter linktree build` - Ensure build passes
-  3. `pnpm --filter linktree test` - Run Playwright tests (if applicable)
+## Redirects worker (apps/redirects)
+- Cloudflare Worker serving domain redirects, release download links, and Obtainium configs.
+- QA: `pnpm --filter redirects test` (and `pnpm lint` at the root).
 
 ## Flutter apps (flutter/*)
 - Independent Flutter projects, outside pnpm/Turbo workspaces. Use the SDK pinned in each app's `.flutter-version`.
@@ -31,7 +27,7 @@
 
 ## Android apps (android/*)
 - Each app (`paperclock`, `saintjohn`, `parlo`, `mypeople`) is an independent Gradle project with its own wrapper, version catalog, and JDK; run `./gradlew` from the app directory.
-- Paper Clock and Parlo CI call the reusable `.github/workflows/android-apk.yml`; Saint John has its own signed release workflow.
+- Paper Clock, Parlo, and MyPeople CI call the reusable `.github/workflows/android-apk.yml`; Saint John has its own PR check and signed release workflow (`.github/workflows/android-saintjohn.yml`).
 - Parlo QA: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (JDK 17, SDK platform 35).
 
 ## Python CLI (cli/mypeople)

@@ -8,10 +8,12 @@
 	"files": {
 		"ignoreUnknown": false,
 		"includes": [
-			"apps/rvamusiccalendar",
-			"apps/rvaremix",
+			"apps/rvamusiccalendar/**",
+			"apps/rvaremix/**",
 			"apps/intheloopstudio/**",
 			"apps/site/**",
+			"apps/redirects/**",
+			"packages/download-gate/**",
 			"*.json",
 			"*.ts",
 			"*.js"

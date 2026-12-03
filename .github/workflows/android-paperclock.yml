@@ -32,3 +32,4 @@ jobs:
       java-version: "21"
       android-platform: "36"
       build-tools: 36.0.0
+      checks: testDebugUnitTest

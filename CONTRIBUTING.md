@@ -6,8 +6,8 @@ Thank you for your interest in contributing! This is a personal website monorepo
 
 ### Prerequisites
 
-- **Node.js** 18+ (LTS recommended)
-- **pnpm** 10.27.0 (managed via `packageManager` in package.json)
+- **Node.js** 22.12+
+- **pnpm** 10.32.1 (managed via `packageManager` in package.json)
 
 ### Setup
 
@@ -26,11 +26,12 @@ pnpm install
 
 This is a monorepo managed with **pnpm workspaces** and **Turbo**:
 
-- `apps/blog/` - Main blog (Astro)
-- `apps/linktree/` - Link aggregator page (Astro)
-- `apps/www/` - Legacy site (not actively maintained)
-- `apps/resume/` - Legacy resume (not actively maintained)
-- `apps/gm/` - Legacy game (not actively maintained)
+- `apps/site/` - Main personal site & blog (Astro)
+- `apps/redirects/` - Cloudflare Worker for domain redirects, release downloads, and Obtainium configs
+- `apps/pokemon-yellow/` - Browser game backed by a Cloudflare Worker and D1
+- `apps/paperclock/`, `apps/parlo/`, `apps/saintjohn/`, `apps/fuego/` - App landing sites (Astro / static)
+- `apps/intheloopstudio/`, `apps/rvamusiccalendar/`, `apps/rvaremix/`, `apps/pngdb/`, `apps/bryansbirthday/` - Standalone web apps and experiments
+- `packages/download-gate/` - Shared Astro component package (`@jonaylor/download-gate`)
 
 ### Commands
 
@@ -39,25 +40,25 @@ Run from the **root directory**:
 ```bash
 # Development
 pnpm dev                    # Start all apps in dev mode
-pnpm --filter blog dev      # Start only the blog
-pnpm --filter linktree dev  # Start only the linktree
+pnpm --filter site dev      # Start only the main site
 
 # Building
 pnpm build                  # Build all apps
-pnpm --filter blog build    # Build only the blog
+pnpm --filter site build    # Build only the main site
 
 # Linting & Formatting
-pnpm lint                   # Check all apps for lint issues
+pnpm lint                   # Check configured apps for lint/format issues
 pnpm lint:fix               # Auto-fix all fixable issues
-pnpm format                 # Format all code
+pnpm format                 # Format configured code
 
 # Per-app linting
-pnpm --filter blog lint     # Lint only the blog
-pnpm --filter blog lint:fix # Auto-fix blog issues
+pnpm --filter site lint     # Lint only the main site
+pnpm --filter site lint:fix # Auto-fix main site issues
 
 # Testing
-pnpm --filter blog test     # Run blog tests (Playwright)
-pnpm --filter linktree test # Run linktree tests (Playwright)
+pnpm --filter site test           # Run main site tests (Playwright)
+pnpm --filter redirects test      # Run download/redirect worker tests
+pnpm --filter pokemon-yellow test # Run Pokémon Yellow tests (Vitest)
 ```
 
 ## Code Quality
@@ -139,34 +140,38 @@ docs: update contributing guide
 
 ### Unit/Integration Tests
 
-Currently, this project uses **Playwright** for E2E testing:
+- **Playwright** E2E tests for `apps/site`:
 
 ```bash
-# Run all tests
-pnpm --filter blog test
-pnpm --filter linktree test
+pnpm --filter site test
+pnpm --filter site test --headed
+```
 
-# Run tests in headed mode (see browser)
-pnpm --filter blog test --headed
+- **Unit tests** for `apps/redirects` and `apps/pokemon-yellow`:
+
+```bash
+pnpm --filter redirects test
+pnpm --filter pokemon-yellow test
 ```
 
 ### Manual Testing
 
-For visual changes:
+For visual changes on `apps/site`:
 
-1. Start the dev server: `pnpm --filter blog dev`
-2. Open http://localhost:4321 (blog) or http://localhost:4322 (linktree)
+1. Start the dev server: `pnpm --filter site dev`
+2. Open http://localhost:4321
 3. Test in multiple browsers and devices
 4. Verify dark mode support
 5. Check responsive design
 
 ## Continuous Integration
 
-All pull requests automatically run the following checks via GitHub Actions:
+All pull requests touching JS/TS apps or packages automatically run the following checks via GitHub Actions:
 
-1. **Biome CI** - Lints and formats all code
-2. **Build** - Ensures blog and linktree apps build successfully
-3. **Tests** - Runs Playwright E2E tests (if configured)
+1. **Biome CI** - Lints and formats configured workspaces
+2. **Build & Test** - Runs Astro checks, `pnpm build`, unit tests (`redirects`, `pokemon-yellow`), and Playwright E2E tests (`site`)
+
+Native Android, Flutter, macOS, Python CLI, and Rust services each have their own path-scoped workflows under `.github/workflows/`.
 
 You can run these checks locally before pushing:
 

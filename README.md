@@ -129,6 +129,15 @@ pnpm macos:mypeople:build
 
 [`macos-mypeople.yml`](.github/workflows/macos-mypeople.yml) runs its tests, including one against the real Python engine, and an unsigned Release build. It has no release workflow yet.
 
+[Tattle](macos/tattle) is an open-source outbound firewall (SwiftUI app, `NEFilterDataProvider` system extension, `tattlectl`, and the `TattleShared` Swift package).
+
+```bash
+pnpm macos:tattle:check
+pnpm macos:tattle:build
+```
+
+[`macos-tattle.yml`](.github/workflows/macos-tattle.yml) runs `TattleShared` tests, the verdict benchmark, integration script linting, and unsigned Debug/Release builds on the `xcode-27` runner.
+
 ### Flutter
 
 [Prego](flutter/prego) is an independent Flutter project, not a pnpm workspace.

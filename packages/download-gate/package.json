@@ -7,6 +7,6 @@
 		".": "./DownloadForm.astro"
 	},
 	"peerDependencies": {
-		"astro": "^5"
+		"astro": ">=5"
 	}
 }

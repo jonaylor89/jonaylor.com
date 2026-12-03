@@ -6,11 +6,13 @@ on:
       - main
     paths:
       - "services/hub/**"
+      - ".github/workflows/hub.yml"
   pull_request:
     branches:
       - main
     paths:
       - "services/hub/**"
+      - ".github/workflows/hub.yml"
 
 permissions:
   contents: read
@@ -18,6 +20,9 @@ permissions:
 defaults:
   run:
     working-directory: services/hub
+
+env:
+  SQLX_OFFLINE: true
 
 jobs:
   fmt:
@@ -48,8 +53,6 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
-    env:
-      SQLX_OFFLINE: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

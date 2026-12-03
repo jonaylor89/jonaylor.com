@@ -11,7 +11,8 @@ const REDIRECTS: Record<string, string> = {
 const GITHUB_RELEASE_DOWNLOADS = "https://github.com/jonaylor89/jonaylor.com/releases/download";
 // Git's ref advertisement isn't subject to the REST API's 60 requests/hour limit for
 // unauthenticated callers, which Cloudflare's shared egress IPs regularly hit.
-const GIT_REFS_URL = "https://github.com/jonaylor89/jonaylor.com.git/info/refs?service=git-upload-pack";
+const GIT_REFS_URL =
+	"https://github.com/jonaylor89/jonaylor.com.git/info/refs?service=git-upload-pack";
 const RELEASE_CACHE_SECONDS = 600;
 const RELEASE_CACHE_NAME = "github-release-cache";
 
@@ -65,11 +66,35 @@ const INSTALLS: Record<string, Install> = {
 // Ignore Android version-name detection: our release tags contain app prefixes and
 // CI build numbers not present in the APK's human-readable versionName.
 const OBTAINIUM_APPS = [
-	{ slug: "paperclock", id: "com.paperclock", name: "Paper Clock", apk: "^PaperClock-.*\\.apk$", signedOnly: true },
-	{ slug: "saintjohn", id: "com.jonaylor.saintjohn", name: "Saint John", apk: "^app-release\\.apk$", signedOnly: false },
+	{
+		slug: "paperclock",
+		id: "com.paperclock",
+		name: "Paper Clock",
+		apk: "^PaperClock-.*\\.apk$",
+		signedOnly: true,
+	},
+	{
+		slug: "saintjohn",
+		id: "com.jonaylor.saintjohn",
+		name: "Saint John",
+		apk: "^app-release\\.apk$",
+		signedOnly: false,
+	},
 	{ slug: "parlo", id: "com.parlo.app", name: "Parlo", apk: "^Parlo-.*\\.apk$", signedOnly: true },
-	{ slug: "mypeople", id: "app.sherloq", name: "MyPeople", apk: "^MyPeople-.*\\.apk$", signedOnly: true },
-	{ slug: "prego", id: "dev.vcuram.prego", name: "Prego", apk: "^Prego-.*\\.apk$", signedOnly: false },
+	{
+		slug: "mypeople",
+		id: "app.sherloq",
+		name: "MyPeople",
+		apk: "^MyPeople-.*\\.apk$",
+		signedOnly: true,
+	},
+	{
+		slug: "prego",
+		id: "dev.vcuram.prego",
+		name: "Prego",
+		apk: "^Prego-.*\\.apk$",
+		signedOnly: false,
+	},
 ].map(({ slug, id, name, apk, signedOnly }) => ({
 	slug,
 	config: {
@@ -133,7 +158,7 @@ async function findLatestTag(tagPrefix: string): Promise<string | undefined> {
 		.map((match) => match[1])
 		.filter((tag) => tag.startsWith(tagPrefix));
 	return tags.sort((a, b) =>
-		compareVersions(b.slice(tagPrefix.length), a.slice(tagPrefix.length)),
+		compareVersions(b.slice(tagPrefix.length), a.slice(tagPrefix.length))
 	)[0];
 }
 
@@ -158,7 +183,7 @@ async function getLatestAsset(path: string, install: Install): Promise<ReleaseAs
 		cacheKey,
 		new Response(JSON.stringify(latest), {
 			headers: { "Cache-Control": `public, max-age=${RELEASE_CACHE_SECONDS}` },
-		}),
+		})
 	);
 	return latest;
 }
@@ -168,7 +193,7 @@ function downloadHelp(): Response {
 		"Use /paperclock.apk, /saintjohn.apk, /parlo.apk, /prego.apk, or /mypeople.apk to download the latest Android release, or /fuego.dmg for Fuego for macOS. Use /obtainium/paperclock, /obtainium/saintjohn, /obtainium/parlo, /obtainium/prego, /obtainium/mypeople, to add individual apps to Obtainium; /obtainium/all and /obtainium.json download the bulk import file.",
 		{
 			headers: { "Content-Type": "text/plain; charset=utf-8" },
-		},
+		}
 	);
 }
 
@@ -184,7 +209,8 @@ export default {
 		if (install) {
 			try {
 				const asset = await getLatestAsset(url.pathname, install);
-				if (!asset) return new Response(`${install.name} has no published release yet.`, { status: 404 });
+				if (!asset)
+					return new Response(`${install.name} has no published release yet.`, { status: 404 });
 
 				return Response.redirect(asset.downloadUrl, 302);
 			} catch (error) {
