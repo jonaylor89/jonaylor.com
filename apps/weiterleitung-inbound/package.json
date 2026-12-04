@@ -1,0 +1,15 @@
+{
+	"name": "weiterleitung-inbound",
+	"type": "module",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "wrangler dev",
+		"build": "echo 'No build step needed'",
+		"test": "node --experimental-strip-types --test src/index.test.mjs",
+		"deploy": "wrangler deploy"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20260928.1"
+	}
+}

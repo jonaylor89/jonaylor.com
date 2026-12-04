@@ -5,7 +5,7 @@
 ## Linting & Formatting
 - This monorepo uses **Biome** (not ESLint) for ultra-fast linting and formatting.
 - Before committing: run `pnpm lint` to check for issues, `pnpm lint:fix` to auto-fix, and `pnpm format` to format code.
-- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, and `packages/download-gate`.
+- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, `apps/weiterleitung-inbound`, and `packages/download-gate`.
 - Other workspace apps (`bryansbirthday`, `fuego`, `paperclock`, `parlo`, `pngdb`, `pokemon-yellow`, `saintjohn`) are excluded from root Biome checks.
 
 ## Main site (apps/site)
@@ -18,6 +18,10 @@
 ## Redirects worker (apps/redirects)
 - Cloudflare Worker serving domain redirects, release download links, and Obtainium configs.
 - QA: `pnpm --filter redirects test` (and `pnpm lint` at the root).
+
+## weiterleitung (services/weiterleitung, apps/weiterleitung-inbound)
+- Rust email alias service; its own `AGENTS.md` has the layout and checks (`make check`; Mailpit tests need `mailpit` on PATH).
+- `apps/weiterleitung-inbound` is the Cloudflare Email Worker that POSTs inbound mail to the service's `/ingest` and falls back to forwarding unrewritten mail when it's unreachable. QA: `pnpm --filter weiterleitung-inbound test`.
 
 ## Flutter apps (flutter/*)
 - Independent Flutter projects, outside pnpm/Turbo workspaces. Use the SDK pinned in each app's `.flutter-version`.

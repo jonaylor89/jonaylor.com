@@ -1,0 +1,20 @@
+# Email Worker in front of services/weiterleitung. Route the alias domain's
+# catch-all to this Worker in Cloudflare Email Routing.
+#
+# Secrets (wrangler secret put …):
+#   INGEST_TOKEN            same value as weiterleitung's APP_INGEST__TOKEN
+#   CF_ACCESS_CLIENT_ID     optional, when the tunnel hostname is behind Access
+#   CF_ACCESS_CLIENT_SECRET optional, ditto
+name = "weiterleitung-inbound"
+main = "src/index.ts"
+compatibility_date = "2025-03-15"
+workers_dev = false
+
+[vars]
+# weiterleitung's POST /ingest, reached through a Cloudflare Tunnel.
+INGEST_URL = "https://ingest.jnay.me/ingest"
+# Where mail goes, unrewritten, while the box is unreachable. Must be a
+# verified destination address in Email Routing.
+FALLBACK_ADDRESS = "jonaylor89@protonmail.com"
+# Matches weiterleitung's aliases.reverse_alias_prefix.
+REVERSE_ALIAS_PREFIX = "ct"

@@ -13,6 +13,7 @@
 			"apps/intheloopstudio/**",
 			"apps/site/**",
 			"apps/redirects/**",
+			"apps/weiterleitung-inbound/**",
 			"packages/download-gate/**",
 			"*.json",
 			"*.ts",
