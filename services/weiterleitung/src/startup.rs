@@ -1,8 +1,10 @@
+use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, post};
 use axum::{Router, middleware, serve::Serve};
 use secrecy::ExposeSecret;
 use sqlx::SqlitePool;
 use sqlx::sqlite::SqlitePoolOptions;
+use std::sync::Arc;
 use time::Duration;
 use tokio::net::TcpListener;
 use tower_http::trace::TraceLayer;
@@ -12,18 +14,25 @@ use tower_sessions::{Expiry, SessionManagerLayer};
 use tower_sessions_sqlx_store::SqliteStore;
 
 use crate::authentication::{ApiAuth, AuthenticatedUser, seed_admin_user};
-use crate::configuration::{AliasSettings, ApiSettings, DatabaseSettings, Settings};
+use crate::configuration::{
+    AliasSettings, ApiSettings, DatabaseSettings, IngestSettings, Settings,
+};
 use crate::routes::{
     alias_detail, api_routes, app_css, app_js, create_alias, create_mailbox, dashboard,
-    delete_alias, delete_mailbox, health_check, home, log_out, login, login_form, mailboxes,
-    styleguide, toggle_alias,
+    delete_alias, delete_mailbox, health_check, home, ingest, log_out, login, login_form,
+    mailboxes, styleguide, toggle_alias,
 };
+use crate::smtp::AliasRouter;
 
 #[derive(Clone)]
 pub struct AppState {
     pub db_pool: SqlitePool,
     pub aliases: AliasSettings,
     pub api: ApiSettings,
+    pub ingest: IngestSettings,
+    /// Resolves and queues mail arriving through `POST /ingest`.
+    pub router: Arc<AliasRouter>,
+    pub max_message_size: usize,
 }
 
 impl axum::extract::FromRef<AppState> for SqlitePool {
@@ -72,9 +81,12 @@ impl Application {
         tracing::info!("API server listening on {address}");
 
         let state = AppState {
+            router: Arc::new(AliasRouter::new(db_pool.clone(), &configuration)),
             db_pool,
             aliases: configuration.aliases.clone(),
             api: configuration.api.clone(),
+            ingest: configuration.ingest.clone(),
+            max_message_size: configuration.inbound.max_message_size,
         };
         let server = run(listener, state, session_layer)?;
 
@@ -117,6 +129,10 @@ fn build_router(
         .route("/", get(home))
         .route("/health_check", get(health_check))
         .route("/login", get(login_form).post(login))
+        .route(
+            "/ingest",
+            post(ingest).layer(DefaultBodyLimit::max(state.max_message_size)),
+        )
         .route("/static/app.css", get(app_css))
         .route("/static/app.js", get(app_js))
         .nest("/admin", admin_routes)

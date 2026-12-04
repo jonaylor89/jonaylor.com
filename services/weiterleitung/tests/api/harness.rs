@@ -83,6 +83,7 @@ async fn spawn(inbound: bool, customise: impl FnOnce(&mut Settings)) -> TestApp 
         settings.admin.username = "admin".to_string();
         settings.admin.password = Secret::new("password".to_string());
         settings.api.key = Some(Secret::new("test-api-key".to_string()));
+        settings.ingest.token = Some(Secret::new("test-ingest-token".to_string()));
         settings.aliases.domains = vec!["example.com".to_string()];
         settings.inbound.host = "127.0.0.1".to_string();
         settings.inbound.port = 0;

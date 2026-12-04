@@ -6,6 +6,7 @@ mod admin;
 mod delivery;
 mod harness;
 mod inbound;
+mod ingest;
 mod mailpit;
 mod rest_api;
 mod routing;

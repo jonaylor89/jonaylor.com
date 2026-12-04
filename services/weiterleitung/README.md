@@ -62,6 +62,8 @@ APP_ADMIN__PASSWORD=… APP_ALIASES__DOMAINS=alias.tld,alias2.tld cargo run
 | `aliases.domains` | Domains this instance accepts mail for; the first is used for new aliases |
 | `aliases.reverse_alias_prefix` | Local-part prefix of reverse aliases (default `ct`) |
 | `inbound.host` / `inbound.port` | Where the SMTP listener binds (`0.0.0.0:25` in production) |
+| `inbound.smtp_enabled` | `false` to skip the SMTP listener when mail arrives through `/ingest` |
+| `ingest.token` | Bearer token for `POST /ingest`; unset rejects every ingest request |
 | `delivery.mode` | `relay` (smarthost) or `direct` (MX lookup) |
 | `delivery.mail_dir` | Directory holding the raw `.eml` spool |
 | `dkim.*` | Selector, domain and PEM private key used to sign outgoing mail |
@@ -73,6 +75,11 @@ APP_ADMIN__PASSWORD=… APP_ALIASES__DOMAINS=alias.tld,alias2.tld cargo run
    forwarded mail lands in spam.
 3. Run with `APP_ENVIRONMENT=production`, `APP_APPLICATION__HMAC_SECRET` and
    `APP_ADMIN__PASSWORD` set, and put the admin UI behind TLS.
+
+To keep port 25 closed (or run on a home server), make Cloudflare Email
+Routing the MX and let the Email Worker in `apps/weiterleitung-inbound` POST
+each message to `/ingest` through a Cloudflare Tunnel; run with
+`APP_INBOUND__SMTP_ENABLED=false` and `APP_INGEST__TOKEN` set.
 
 [`docs/production.md`](docs/production.md) has the full runbook — DNS records,
 DKIM key generation, a systemd unit, backups, and the known gaps (no inbound

@@ -66,6 +66,11 @@ impl SmtpServer {
 
 /// Accepts inbound SMTP connections until the process is shut down.
 pub async fn run_smtp_server_until_stopped(configuration: Settings) -> Result<(), anyhow::Error> {
+    if !configuration.inbound.smtp_enabled {
+        tracing::info!("Inbound SMTP listener disabled; mail arrives through POST /ingest");
+        // Any worker exiting stops the process, so a disabled listener idles.
+        std::future::pending::<()>().await;
+    }
     SmtpServer::build(&configuration)
         .await?
         .run_until_stopped()

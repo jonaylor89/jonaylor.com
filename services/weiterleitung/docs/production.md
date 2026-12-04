@@ -4,6 +4,15 @@ What the service already does, what you have to set up around it, and what is
 still missing from the code. Read the last section before you point real mail at
 it.
 
+## 0. Two ways to receive mail
+
+- **Direct MX** (sections 1–5): this host is the MX, port 25 is open to the
+  world, and you need a static IP, PTR record and clean reputation.
+- **Behind Cloudflare** (section 6): Cloudflare Email Routing is the MX, an
+  Email Worker POSTs each message to `/ingest` through a Cloudflare Tunnel, and
+  this host opens **no inbound ports**. A home server works. Recommended unless
+  you need to own the MX.
+
 ## 1. Host and network
 
 - A host with a **static IP and a clean reputation**, and an ISP/cloud provider
@@ -102,11 +111,69 @@ swaks --to alias@yourdomain.tld --from you@gmail.com --server mail.yourdomain.tl
 Then check <https://www.mail-tester.com> and a message to
 `check-auth@verifier.port25.com` to confirm SPF, DKIM, DMARC and rDNS all pass.
 
-## 6. Known gaps — decide before going live
+## 6. Behind Cloudflare: no open ports
+
+```
+sender ─▶ Cloudflare MX ─▶ Email Worker ─HTTPS─▶ Tunnel ─▶ weiterleitung POST /ingest
+                                 │
+                                 └─ box unreachable ─▶ forward unrewritten to your inbox
+```
+
+1. **Tunnel.** Run `cloudflared` on the host and map a hostname (e.g.
+   `mail.alias.tld`) to `http://localhost:8000`. Put that hostname behind
+   Cloudflare Access for the admin UI, and give the Worker an Access service
+   token (`CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`) so `/ingest` gets
+   through.
+2. **weiterleitung.** Set:
+
+   ```
+   APP_INGEST__TOKEN=<long random token>
+   APP_INBOUND__SMTP_ENABLED=false
+   ```
+
+   Drop `AmbientCapabilities=CAP_NET_BIND_SERVICE` from the unit; nothing binds
+   port 25. Outbound mail still needs `delivery.mode: relay` through a smarthost
+   on 465/587, since residential and many VPS IPs can't deliver on port 25.
+3. **Worker.** Deploy `apps/weiterleitung-inbound` from the monorepo root after
+   setting `INGEST_URL`, `FALLBACK_ADDRESS` and `REVERSE_ALIAS_PREFIX` in its
+   `wrangler.toml`:
+
+   ```bash
+   pnpm --filter weiterleitung-inbound exec wrangler secret put INGEST_TOKEN
+   pnpm --filter weiterleitung-inbound deploy
+   ```
+4. **Email Routing.** Enable it for the alias domain (Cloudflare then owns the
+   MX records), add `FALLBACK_ADDRESS` as a verified destination, and point the
+   catch-all rule at the Worker. If you also keep SPF for the relay, merge it
+   with the `include:_spf.mx.cloudflare.net` record Email Routing adds.
+
+What the Worker does with each message:
+
+| weiterleitung says | Worker does |
+|---|---|
+| `202` | done |
+| `422` (unknown/disabled alias, foreign sender on a reverse alias) | `setReject(reason)`, a permanent SMTP rejection |
+| `413` | `setReject("Message too large")` |
+| anything else, timeout, tunnel down | alias mail: `forward()` **unrewritten** to `FALLBACK_ADDRESS` with `X-Weiterleitung-Fallback: unreachable`; reverse-alias mail (your replies): rejected so you can resend later |
+
+While the box is down:
+
+- **Don't reply to fallback mail from your real inbox.** It isn't rewritten, so
+  a reply would come from your real address. Wait until the box is back and
+  reply to a later message, or write from the alias.
+- **Unknown aliases aren't rejected.** Without the box the Worker can't check,
+  so spam to made-up addresses reaches your inbox during an outage.
+- Fallback mail doesn't show up in weiterleitung's counters or contacts.
+
+Email Routing caps messages at 25 MiB, which matches the default
+`inbound.max_message_size`.
+
+## 7. Known gaps — decide before going live
 
 These are real limitations of the current code, not deployment steps:
 
-- **No inbound TLS.** The SMTP listener answers `STARTTLS` with `454`, so
+- **No inbound TLS** (direct MX only; behind Cloudflare, Cloudflare terminates
+  TLS). The SMTP listener answers `STARTTLS` with `454`, so
   inbound mail arrives in clear text; senders that require TLS will defer.
   Terminating TLS (or fronting with a proxy that does) is the biggest missing
   piece for a public MX.

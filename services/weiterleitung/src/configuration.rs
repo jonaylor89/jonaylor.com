@@ -16,6 +16,8 @@ pub struct Settings {
     pub api: ApiSettings,
     #[serde(default)]
     pub webhooks: WebhookSettings,
+    #[serde(default)]
+    pub ingest: IngestSettings,
 }
 
 #[derive(serde::Deserialize, Clone)]
@@ -93,6 +95,14 @@ pub struct InboundSettings {
     pub hostname: String,
     #[serde(default = "default_max_message_size")]
     pub max_message_size: usize,
+    /// Set to `false` when mail arrives through `POST /ingest` (e.g. from a
+    /// Cloudflare Email Worker) and port 25 should stay closed.
+    #[serde(default = "default_smtp_enabled")]
+    pub smtp_enabled: bool,
+}
+
+fn default_smtp_enabled() -> bool {
+    true
 }
 
 fn default_max_message_size() -> usize {
@@ -151,6 +161,14 @@ pub struct RelaySettings {
 pub struct ApiSettings {
     #[serde(default)]
     pub key: Option<Secret<String>>,
+}
+
+/// Bearer-token auth for `POST /ingest`, the HTTP alternative to the inbound
+/// SMTP listener. With no token configured every ingest request is rejected.
+#[derive(serde::Deserialize, Clone, Default)]
+pub struct IngestSettings {
+    #[serde(default)]
+    pub token: Option<Secret<String>>,
 }
 
 /// The inbound-webhook delivery worker.

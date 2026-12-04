@@ -57,7 +57,7 @@ impl FromRequestParts<AppState> for ApiAuth {
 
 /// Byte-wise comparison that does not short-circuit on the first mismatch, so
 /// the token's content does not leak through timing.
-fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+pub(crate) fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
     }

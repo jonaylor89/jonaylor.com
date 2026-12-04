@@ -2,6 +2,7 @@ mod admin;
 mod api;
 mod assets;
 mod health_check;
+mod ingest;
 mod login;
 
 pub use admin::{
@@ -11,4 +12,5 @@ pub use admin::{
 pub use api::api_routes;
 pub use assets::{app_css, app_js};
 pub use health_check::health_check;
+pub use ingest::ingest;
 pub use login::{home, login, login_form};
