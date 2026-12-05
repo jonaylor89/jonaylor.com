@@ -11,6 +11,8 @@ import remarkGfm from "remark-gfm";
 export default defineConfig({
 	site: "https://jonaylor.com",
 	output: "static",
+	// Preserve spaces around inline elements instead of Astro 7's JSX whitespace rules.
+	compressHTML: true,
 
 	// Path-based redirects for old URLs
 	// Note: /index.html redirect handled by public/_redirects for Cloudflare Pages
