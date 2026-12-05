@@ -1,6 +1,6 @@
 //! The Axum admin area.
 
-use crate::harness::{TestApp, spawn_app};
+use crate::harness::{TestApp, spawn_app, spawn_app_with};
 
 #[tokio::test]
 async fn health_check_works() {
@@ -51,6 +51,32 @@ async fn the_configured_admin_can_log_in_and_reach_the_dashboard() {
         .await
         .expect("Failed to read the response body");
     assert!(body.contains("new alias"));
+}
+
+/// Browsers drop `Secure` cookies over plain HTTP, so the flag follows the
+/// scheme of `application.base_url`.
+#[tokio::test]
+async fn the_session_cookie_is_secure_only_behind_https() {
+    for (base_url, secure) in [
+        ("http://100.64.0.1:8025", false),
+        ("https://mail.example.com", true),
+    ] {
+        let app = spawn_app_with(|settings| {
+            settings.application.base_url = base_url.to_string();
+        })
+        .await;
+
+        let response = TestApp::client()
+            .post(format!("{}/login", app.address))
+            .form(&serde_json::json!({"username": "admin", "password": "password"}))
+            .send()
+            .await
+            .expect("Failed to execute the request");
+        let cookie = response.headers()["set-cookie"]
+            .to_str()
+            .expect("The cookie header is not ASCII");
+        assert_eq!(cookie.contains("Secure"), secure, "{base_url}: {cookie}");
+    }
 }
 
 #[tokio::test]

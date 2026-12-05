@@ -68,7 +68,15 @@ impl Application {
                 .expose_secret()
                 .as_bytes(),
         );
+        // Browsers drop `Secure` cookies over plain HTTP, which would make the
+        // admin unusable when it is served over a private network without TLS.
+        let secure_cookie = configuration
+            .application
+            .base_url
+            .to_ascii_lowercase()
+            .starts_with("https://");
         let session_layer = SessionManagerLayer::new(session_store)
+            .with_secure(secure_cookie)
             .with_private(key)
             .with_expiry(Expiry::OnInactivity(Duration::days(30)));
 

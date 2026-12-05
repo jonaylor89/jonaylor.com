@@ -60,6 +60,11 @@ pub async fn spawn_app() -> TestApp {
     spawn(false, |_| {}).await
 }
 
+/// Spawns the HTTP app with adjusted settings and no SMTP listener.
+pub async fn spawn_app_with(customise: impl FnOnce(&mut Settings)) -> TestApp {
+    spawn(false, customise).await
+}
+
 /// Spawns the HTTP admin API plus an inbound SMTP server on an ephemeral port,
 /// so the test can post mail over the wire instead of calling the router.
 pub async fn spawn_app_with_smtp(customise: impl FnOnce(&mut Settings)) -> TestApp {
