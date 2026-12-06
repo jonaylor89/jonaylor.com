@@ -26,7 +26,7 @@
 		"check": "biome check ."
 	},
 	"keywords": [],
-	"author": "Johannes Naylor <me@jonaylor.com>",
+	"author": "Johannes Naylor <jonaylor@jnay.me>",
 	"license": "MIT",
 	"packageManager": "pnpm@10.32.1",
 	"devDependencies": {

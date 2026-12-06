@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "A memory for the people in your life"
 readme = "README.md"
 authors = [
-    { name = "Johannes Naylor", email = "me@jonaylor.com" }
+    { name = "Johannes Naylor", email = "mypeople@jnay.me" }
 ]
 requires-python = ">=3.11"
 dependencies = [
