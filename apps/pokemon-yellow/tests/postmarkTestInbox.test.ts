@@ -30,7 +30,7 @@ describe('production QA mail privacy boundary', () => {
   });
   it('never queries messages for real recipients or an unrelated deployment', async () => {
     const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
-    await expect(postmarkTestLink('me@jonaylor.com', 'Reset', origin)).rejects.toThrow('own blackhole');
+    await expect(postmarkTestLink('person@example.com', 'Reset', origin)).rejects.toThrow('own blackhole');
     await expect(postmarkTestLink(email, 'Reset', 'https://other.example')).rejects.toThrow('own blackhole');
     expect(fetcher).not.toHaveBeenCalled();
   });
