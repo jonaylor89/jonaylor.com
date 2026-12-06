@@ -8,7 +8,7 @@
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/__dev/*"], "not_found_handling": "single-page-application" },
-  "vars": { "APP_ORIGIN": "https://pokemon-yellow.jonaylor.com", "EMAIL_FROM": "me@jonaylor.com", "POSTMARK_MESSAGE_STREAM": "outbound" },
+  "vars": { "APP_ORIGIN": "https://pokemon-yellow.jonaylor.com", "EMAIL_FROM": "pokemon-yellow@jnay.me", "POSTMARK_MESSAGE_STREAM": "outbound" },
   "routes": [{ "pattern": "pokemon-yellow.jonaylor.com", "custom_domain": true }],
   "triggers": { "crons": ["0 3 * * *"] },
   "d1_databases": [

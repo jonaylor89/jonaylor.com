@@ -6,7 +6,7 @@ Verified 2026-10-19.
 - Source: `apps/pokemon-yellow` in `jonaylor89/jonaylor.com`, branch `main`.
 - One production Worker (`pokemon-yellow`) and D1 (`pokemon-yellow`). No staging,
   workers.dev endpoint, version preview URLs or branch-preview builds.
-- Better Auth email/password; Postmark Live delivery from `me@jonaylor.com`, stream `outbound`.
+- Better Auth email/password; Postmark Live delivery from `pokemon-yellow@jnay.me`, stream `outbound`.
 - Worker runtime secrets are not present in source, browser assets or build variables.
 - Authorized game data is a public, versioned GitHub release pinned by SHA-256 in
   `assets.release.json`. Neither Git nor CI contains a ROM.

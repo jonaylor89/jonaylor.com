@@ -11,7 +11,7 @@ ROMs, extracted game data, local D1 state, private credentials and screenshots s
 The production game bundle must be provisioned independently of the public source checkout.
 
 Production target: `https://pokemon-yellow.jonaylor.com`, one environment (no staging).
-Production transactional email: Postmark, from `me@jonaylor.com`. Local verification/reset
+Production transactional email: Postmark, from `pokemon-yellow@jnay.me`. Local verification/reset
 email uses the local inbox. CI fetches the SHA-256-pinned public release in `assets.release.json`;
 the ROM is never uploaded or needed in CI.
 

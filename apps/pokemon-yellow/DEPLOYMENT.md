@@ -113,7 +113,7 @@ entry points. The local orchestration/test harness uses `process.execPath` for c
   not game checkpoints. This is separate from account deletion.
 
 Production email currently uses a small Postmark HTTP transport in `worker/mail.ts`. Configure a
-verified sender `me@jonaylor.com` and `POSTMARK_SERVER_TOKEN`; `POSTMARK_MESSAGE_STREAM`
+verified sender `pokemon-yellow@jnay.me` and `POSTMARK_SERVER_TOKEN`; `POSTMARK_MESSAGE_STREAM`
 defaults to `outbound`. Credentials are Worker secrets, never build-time VITE variables.
 Email jobs use the Worker execution context's `waitUntil`; failures log a generic delivery error
 without passwords or reset links. Configure alerting and verify actual inbox delivery.
@@ -219,7 +219,7 @@ saves are unencrypted and storage can be cleared/evicted. Export checkpoints and
 - Worker: `pokemon-yellow`; D1: `pokemon-yellow`, using the real binding in app `wrangler.jsonc`.
 - Origin/custom domain: `https://pokemon-yellow.jonaylor.com`.
 - Runtime secrets: `BETTER_AUTH_SECRET` (strong random 32+ characters), `POSTMARK_SERVER_TOKEN`.
-- Public runtime variables: `APP_ORIGIN`, `EMAIL_FROM=me@jonaylor.com`, `POSTMARK_MESSAGE_STREAM=outbound`.
+- Public runtime variables: `APP_ORIGIN`, `EMAIL_FROM=pokemon-yellow@jnay.me`, `POSTMARK_MESSAGE_STREAM=outbound`.
 - Do not enable `LOCAL_DEV` remotely or deploy `--env local`. Local routes are explicitly empty
   so the production custom domain cannot rewrite localhost Origin headers in the dev proxy.
 
