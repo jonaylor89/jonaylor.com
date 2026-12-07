@@ -25,12 +25,10 @@ struct ContactSplitSheet: View {
     private var selectedAssociations: [ContactAssociation] { associations.filter { selected.contains($0.id) } }
     private var visible: [ContactAssociation] {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return associations.filter { item in
-            (kind.isEmpty || item.kind == kind) && (query.isEmpty ||
-                [item.label, item.kind, item.detail ?? "", item.source ?? "", item.objectId, item.id,
-                 item.channel ?? "", item.at ?? "", item.thread ?? "", item.ownerUid ?? "",
-                 item.properties?["source"]?.string ?? "", item.properties?["predicate"]?.string ?? ""]
-                    .contains { $0.localizedStandardContains(query) })
+        return associations.filter { (item: ContactAssociation) -> Bool in
+            if !kind.isEmpty && item.kind != kind { return false }
+            if query.isEmpty { return true }
+            return searchableFields(item).contains { $0.localizedStandardContains(query) }
         }
     }
     private var canReview: Bool {
@@ -243,6 +241,33 @@ private func kindTitle(_ kind: String) -> String {
     kind.replacingOccurrences(of: "_", with: " ").capitalized
 }
 
+// Built step by step with explicit types: long literals of `??` chains time out Xcode 16's type checker.
+private func searchableFields(_ item: ContactAssociation) -> [String] {
+    let source: String = item.properties?["source"]?.string ?? ""
+    let predicate: String = item.properties?["predicate"]?.string ?? ""
+    var fields: [String] = [item.label, item.kind, item.objectId, item.id, source, predicate]
+    let optionals: [String?] = [item.detail, item.source, item.channel, item.at, item.thread, item.ownerUid]
+    fields.append(contentsOf: optionals.compactMap { $0 })
+    return fields
+}
+
+private func summaryLine(_ item: ContactAssociation) -> String {
+    let properties = item.properties
+    let source: String? = item.source ?? properties?["source"]?.string
+    let at: String? = item.at ?? properties?["said_at"]?.string
+    let parts: [String?] = [
+        kindTitle(item.kind),
+        properties?["predicate"]?.string,
+        properties?["label"]?.string,
+        properties?["status"]?.string,
+        source,
+        item.channel,
+        at,
+        properties?["direction"]?.string,
+    ]
+    return parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+}
+
 private struct AssociationDescription: View {
     let item: ContactAssociation
 
@@ -265,12 +290,7 @@ private struct AssociationDescription: View {
                     Text(verbatim: item.label).font(.callout).textSelection(.enabled)
                 }
             }
-            Text(verbatim: [kindTitle(item.kind), item.properties?["predicate"]?.string ?? "",
-                            item.properties?["label"]?.string ?? "", item.properties?["status"]?.string ?? "",
-                            item.source ?? item.properties?["source"]?.string ?? "",
-                            item.channel ?? "", item.at ?? item.properties?["said_at"]?.string ?? "",
-                            item.properties?["direction"]?.string ?? ""]
-                .filter { !$0.isEmpty }.joined(separator: " · "))
+            Text(verbatim: summaryLine(item))
                 .font(.caption).foregroundStyle(Kin.onSurfaceVariant)
             if let thread = item.thread, !thread.isEmpty {
                 Text(verbatim: "Thread: \(thread)").font(.caption).textSelection(.enabled)
