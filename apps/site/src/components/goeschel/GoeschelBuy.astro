@@ -1,0 +1,44 @@
+---
+import { formatUsd, type GoeschelStatus, goeschelBoard } from "../../data/goeschel-board";
+import NewsletterSignup from "../NewsletterSignup.astro";
+
+interface Props {
+	status: GoeschelStatus;
+	paymentLinkUrl: string;
+	/** Distinguishes the hero button from the closing one in tests and analytics. */
+	placement: "hero" | "footer";
+}
+
+const { status, paymentLinkUrl, placement } = Astro.props;
+const price = formatUsd(goeschelBoard.priceUsd);
+const label = status === "preorder" ? `Preorder · ${price}` : `Buy · ${price}`;
+---
+
+{status === "sold-out" ? (
+  <div data-goeschel-soldout data-placement={placement}>
+    <p class="text-sm font-semibold mb-3">This batch is sold out.</p>
+    <NewsletterSignup
+      heading="Get notified about the next batch"
+      description="Leave your email and you'll hear when the next batch opens, along with my occasional essays. Unsubscribe anytime."
+    />
+  </div>
+) : paymentLinkUrl ? (
+  <a
+    href={paymentLinkUrl}
+    data-buy-button
+    data-placement={placement}
+    class="inline-flex items-center justify-center w-full sm:w-auto bg-accent-bg text-accent-text px-6 py-3 rounded-md font-medium hover:opacity-80 transition-opacity"
+  >
+    {label} →
+  </a>
+) : (
+  <span
+    data-buy-button-pending
+    data-placement={placement}
+    aria-disabled="true"
+    class="inline-flex items-center justify-center gap-2 w-full sm:w-auto border border-dashed border-border-strong text-text-muted px-6 py-3 rounded-md font-medium cursor-not-allowed"
+  >
+    Checkout opens soon
+    <span class="gb-todo">TODO: Payment Link</span>
+  </span>
+)}

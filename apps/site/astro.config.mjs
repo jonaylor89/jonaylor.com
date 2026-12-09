@@ -29,7 +29,10 @@ export default defineConfig({
 			remarkPlugins: [remarkGfm],
 			rehypePlugins: [rehypeHighlight],
 		}),
-		sitemap(),
+		sitemap({
+			// The post-checkout page is noindex; keep it out of the sitemap too.
+			filter: (page) => !page.includes("/goeschel-board/thanks"),
+		}),
 	],
 
 	fonts: [

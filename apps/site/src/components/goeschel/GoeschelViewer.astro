@@ -1,0 +1,184 @@
+---
+import { goeschelBins } from "../../data/goeschel-board";
+---
+
+<goeschel-viewer class="not-prose">
+  <img src="/goeschel-board/staircase-poster.jpg" alt="Six Galton stages feeding seven bins, with about half as many balls at each successive stage" />
+  <div hidden>
+    <canvas tabindex="0" role="img" aria-label="3D Goeschel Board. Drag or use the arrow keys to turn. Press Home to center."></canvas>
+    <div class="bins" aria-label="Bin values and ball counts" role="group">
+      {goeschelBins.map(label => <span>{label}<b>0</b></span>)}
+    </div>
+    <div class="controls">
+      <button type="button" data-flip>Flip board</button>
+      <button type="button" data-pause>Pause</button>
+      <span>Drag to turn</span>
+    </div>
+    <span class="sr-only" role="status"></span>
+  </div>
+</goeschel-viewer>
+
+<script>
+  import { goeschelBins } from "../../data/goeschel-board";
+  import { total } from "./pour";
+
+  class GoeschelViewer extends HTMLElement {
+    connectedCallback() {
+      const observer = new IntersectionObserver(async ([entry]) => {
+        this.visible = entry.isIntersecting;
+        if (!this.visible) return;
+        if (this.renderFrame) return this.renderFrame();
+        if (this.loading) return;
+        this.loading = true;
+        try {
+          const { model } = await import("./model");
+          const canvas = this.querySelector("canvas")!;
+          const board = model(canvas);
+          if (!board) return;
+          this.querySelector("img")!.hidden = true;
+          this.querySelector("div")!.hidden = false;
+          const flip = this.querySelector<HTMLButtonElement>("[data-flip]")!;
+          const pause = this.querySelector<HTMLButtonElement>("[data-pause]")!;
+          const status = this.querySelector<HTMLElement>("[role=status]")!;
+          const bins = this.querySelectorAll("b");
+          const motion = matchMedia("(prefers-reduced-motion: reduce)");
+          let yaw = -0.24;
+          let pitch = 0.06;
+          let time = Infinity;
+          let paused = false;
+          let resetting = false;
+          let last = 0;
+          let queued = false;
+          const draw = () => board.draw(yaw,pitch + Math.min(time,0)*Math.PI*2/0.9);
+          const frame = (now:number) => {
+            queued = false;
+            if (!this.visible || !this.isConnected) return;
+            if (!paused) time += Math.min((now-last)/1000,0.05);
+            last = now;
+            // Keep the previous pour visible until the backing faces the camera.
+            if (resetting && time < -0.45) {
+              draw();
+              schedule();
+              return;
+            }
+            if (resetting) {
+              board.reset();
+              resetting = false;
+            }
+            const counts = board.update(Math.max(time, 0));
+            bins.forEach((bin,i) => {
+              if (bin.textContent !== String(counts[i])) bin.textContent = String(counts[i]);
+            });
+            draw();
+            const complete = counts.reduce((a,b)=>a+b,0) === total;
+            pause.hidden = complete;
+            if (complete) {
+              status.textContent = counts.map((n,i)=>n+" balls in bin "+goeschelBins[i]).join(", ");
+            } else if (!paused) schedule();
+          };
+          function schedule() {
+            if (!queued) requestAnimationFrame(frame);
+            queued = true;
+          }
+          this.renderFrame = schedule;
+          flip.onclick = () => {
+            resetting = true;
+            pause.hidden = true;
+            time = motion.matches ? Infinity : -0.9;
+            paused = false;
+            pause.textContent = "Pause";
+            status.textContent = "";
+            yaw = -0.24;
+            pitch = 0.06;
+            schedule();
+          };
+          pause.onclick = () => {
+            paused = !paused;
+            pause.textContent = paused ? "Resume" : "Pause";
+            schedule();
+          };
+          function rotate(dx:number,dy:number) {
+            yaw += dx;
+            pitch = Math.max(-0.45, Math.min(0.45,pitch+dy));
+            draw();
+          }
+          canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId);
+          canvas.onpointermove = e => {
+            if (canvas.hasPointerCapture(e.pointerId)) rotate(e.movementX*0.012,e.movementY*0.006);
+          };
+          canvas.onkeydown = e => {
+            if (e.key === "Home") rotate(-yaw,-pitch);
+            else if (e.key === "ArrowLeft") rotate(-0.15,0);
+            else if (e.key === "ArrowRight") rotate(0.15,0);
+            else if (e.key === "ArrowUp") rotate(0,-0.1);
+            else if (e.key === "ArrowDown") rotate(0,0.1);
+            else return;
+            e.preventDefault();
+          };
+          canvas.addEventListener("webglcontextrestored", schedule);
+          new ResizeObserver(schedule).observe(canvas);
+          schedule();
+        } catch {
+          this.querySelector("img")!.hidden = false;
+          this.querySelector("div")!.hidden = true;
+        }
+      });
+      observer.observe(this);
+    }
+    private visible = false;
+    private loading = false;
+    private renderFrame?: () => void;
+  }
+  customElements.define("goeschel-viewer", GoeschelViewer);
+</script>
+
+<style>
+  goeschel-viewer {
+    display:block;
+    max-width: 28rem;
+    margin: 1.5rem auto;
+    background: radial-gradient(ellipse at 42% 34%, #415466, #101823 64%, #0b0d11);
+    border-radius: .75rem;
+    color: #edf5ff;
+    overflow:hidden;
+    font: 0.8125rem/1.4 var(--font-mono);
+  }
+  [hidden] { display:none }
+  img { width:100%; margin:0; object-fit:contain; height:calc(clamp(350px, 62svh, 540px) + 112px) }
+  canvas {
+    width:100%;
+    height:clamp(350px, 62svh, 540px);
+    cursor:grab;
+    touch-action:pan-y;
+    filter:drop-shadow(6px 10px 10px #0008);
+  }
+  canvas:active { cursor:grabbing }
+  canvas:focus-visible { outline:2px solid #58c4dd; outline-offset:-3px }
+  .bins {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    text-align:center;
+    color:#ffda70;
+    font-size:.75rem;
+    padding:0 .5rem .75rem;
+  }
+  b {display:block; color:white; font-size: .9rem}
+  .controls {
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    border-top:1px solid #ffffff24;
+    padding:.75rem;
+    flex-wrap:wrap;
+  }
+  button {
+    cursor:pointer;
+    padding:.55rem .75rem;
+    border-radius:.4rem;
+    background:#273342;
+    font-weight:600;
+  }
+  button:first-child { background:#f4c542; color:#0b0d11 }
+  button:enabled:hover { filter:brightness(1.15) }
+  .controls span { margin-left:auto; color:#bfccdb; font-size:.75rem }
+</style>

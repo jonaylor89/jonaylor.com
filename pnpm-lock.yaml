@@ -217,10 +217,16 @@ importers:
       tailwindcss:
         specifier: ^4.3.1
         version: 4.3.1
+      three:
+        specifier: ^0.170.0
+        version: 0.170.0
     devDependencies:
       '@playwright/test':
         specifier: ^1.57.0
         version: 1.57.0
+      '@types/three':
+        specifier: ^0.170.0
+        version: 0.170.0
       sharp:
         specifier: ^0.34.5
         version: 0.34.5

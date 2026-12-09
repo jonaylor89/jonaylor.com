@@ -12,6 +12,7 @@ interface Props {
 	author?: string;
 	tags?: string[];
 	lang?: "en" | "de" | "ca";
+	noindex?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
 	author = "Johannes Naylor",
 	tags = [],
 	lang = "en",
+	noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -59,6 +61,7 @@ const twitterHandle = "@jonaylor89";
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={author} />
+    {noindex && <meta name="robots" content="noindex" />}
     {tags.length > 0 && <meta name="keywords" content={tags.join(', ')} />}
 
     <!-- Open Graph / Facebook -->
@@ -116,6 +119,8 @@ const twitterHandle = "@jonaylor89";
         keywords: tags.join(', '),
       })} />
     )}
+
+    <slot name="head" />
 
     <!-- RSS Feed -->
     <link rel="alternate" type="application/rss+xml" title="Johannes Naylor's Blog" href="/blog/rss.xml" />
