@@ -240,7 +240,7 @@ class S1Open(Scene):
         q1 = T("Balls drop through a Galton board...", 34, MUTED).to_edge(UP, buff=0.8)
         self.play(FadeIn(q1, shift=UP * 0.2))
         self.wait(3.0)
-        q2 = T("...and demostrate the classic bell curve.", 34, MUTED).move_to(q1)
+        q2 = T("...and demonstrate the classic bell curve.", 34, MUTED).move_to(q1)
         self.play(FadeTransform(q1, q2))
         self.wait(2.5)
 
@@ -259,11 +259,11 @@ class S1Open(Scene):
         self.play(LaggedStart(*[FadeIn(w, shift=UP * 0.15) for w in words], lag_ratio=0.5, run_time=3))
         self.wait(7.5)
         mark(self, "N1c")
-        title = T("A Galton board for the Pareto curve", 54).move_to(UP * 0.4)
-        sub = T("modeling the 80/20 rule with gravity", 30, MUTED).next_to(title, DOWN, buff=0.35)
+        title = T("The Goeschel Board", 60).move_to(UP * 0.4)
+        sub = T("a Galton board for the 80/20 rule", 30, MUTED).next_to(title, DOWN, buff=0.35)
         self.play(FadeOut(VGroup(ax, bell, bell_fill, words, q3)), run_time=1)
         self.play(Write(title, run_time=2), FadeIn(sub, shift=UP * 0.2, run_time=2))
-        self.wait(3.5)
+        self.wait(15.5)  # holds under the open-loop line (#4)
         self.play(FadeOut(VGroup(title, sub)))
 
 
@@ -799,7 +799,7 @@ class S5Board(Scene):
         self.play(Create(line), run_time=1.5)
         sl = MathTex(r"\text{slope} = -1.16", font_size=40, color=WHITE).move_to(lax.c2p(1.25, 1.7))
         self.play(Write(sl))
-        self.wait(4.5)
+        self.wait(10.5)  # holds under the bridge line (#24)
         self.play(FadeOut(Group(*self.mobjects)))
 
 
@@ -836,7 +836,7 @@ class S6Close(Scene):
         self.play(Write(both), run_time=2.5)
         self.wait(5.0)
         self.play(FadeOut(Group(*self.mobjects)))
-        end = VGroup(T("A Galton board for the Pareto curve", 44), T("modeling the 80/20 rule with gravity", 28, MUTED)).arrange(DOWN, buff=0.3)
+        end = VGroup(T("The Goeschel Board", 48), T("a Galton board for the 80/20 rule", 28, MUTED)).arrange(DOWN, buff=0.3)
         self.play(FadeIn(end, shift=UP * 0.2))
         self.wait(3.5)
         self.play(FadeOut(end))
