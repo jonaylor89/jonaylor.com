@@ -4,6 +4,7 @@ export const shortlinks = {
 	"/cal": "https://cal.com/jonaylor89/30min",
 	"/cv": "https://jonaylor.com/resume",
 	"/github": "https://github.com/jonaylor89",
+	"/goeschel": "https://jonaylor.com/goeschel-board",
 	"/linkedin": "https://www.linkedin.com/in/john-naylor",
 	"/links": "https://jonaylor.com/links",
 	"/telegram": "https://telegram.me/jonaylor89",

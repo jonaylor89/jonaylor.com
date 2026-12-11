@@ -1,0 +1,159 @@
+---
+title: "I Built a Galton Board for the 80/20 Rule"
+date: "2026-12-09" # TODO: set to the publish date
+subtitle: "bell curves add / power laws survive / a knife edge at the median"
+tags: [fat-tails, pareto, probability, galton-board, manim, woodworking, making]
+# TODO: add the cover once the photo exists
+# coverImage: "../../assets/images/covers/i-built-a-galton-board-for-the-80-20-rule.jpg"
+# coverImageAlt: "The wooden Goeschel board with balls stacked in a staircase of bins"
+draft: false
+---
+
+import GoeschelViewer from "../../components/goeschel/GoeschelViewer.astro";
+
+I recently learned that the thing with the pegs and the little balls that falls into a bell curve is called a [Galton board](https://en.wikipedia.org/wiki/Galton_board). I'd seen one a hundred times (usually in a gif with too many likes), but never knew it had a name. Around the same time I'd been reading a lot of [Taleb](https://www.amazon.com/Incerto-Deluxe-Randomness-Procrustes-Antifragile/dp/198481981X) and writing about fat tails, both for [trading bot backtests](/blog/algo-backtests-are-lying-to-you) and for [mass surveillance](/blog/flock-cameras-and-the-convexity-of-mass-surveillance), so naturally the first thing I thought when I saw a Galton board was: ok, but can you make one for the _other_ distribution?
+
+The bell curve is the one everyone learns, but a lot of the stuff I actually care about doesn't look like a bell curve at all. Wealth, follower counts, city sizes, book sales, startup outcomes. A few giants sitting next to a huge crowd of small values. That's a [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution), and as far as I could tell nobody sells a Galton board for it.
+
+So I designed one, animated it, built a big wooden one, and then a small acrylic one. Since Goeschel is my family name, I'm calling it a **Goeschel board**. There's a video that walks through all of it, and this post is the companion with the math and numbers that didn't fit.
+
+{/* TODO: <YouTube id="VIDEO_ID" title="The Goeschel Board" /> */}
+
+## The Boring One
+
+Quick recap of the normal Galton board. A ball hits a peg and bounces left or right, 50/50. Then it hits another peg, and another. After `n` rows it lands in a bin, and the bin only depends on how many times it went right. The number of paths to each bin is a row of Pascal's triangle, so for six rows:
+
+```txt
+1   6   15   20   15   6   1
+```
+
+More paths to the middle means more balls in the middle. Crank up the rows and the jagged histogram smooths out into the Gaussian. The deeper reason is the [central limit theorem](https://en.wikipedia.org/wiki/Central_limit_theorem): every ball's final position is the **sum** of many small, independent nudges, and sums of small independent things go to a bell curve. That's also why the tails die so fast. The formula has a square in the exponent, so beyond five standard deviations you're at less than one in a million. Nobody is ten times taller than average.
+
+![The classic Galton board with Pascal's triangle on the pegs](../../assets/images/posts/goeschel-board-image-1.png)
+
+## Adding -> Surviving
+
+This is the part that took me a while. You can't get a power law by adding more pegs, the CLT won't let you. Adding gives you a bell curve basically no matter what you add. To get a fat tail you need a different _kind_ of process.
+
+The trick I landed on: instead of adding, make the balls **survive**.
+
+Take a small Galton board. Left alone it lands in a bell curve. Now put a knife edge right at the middle of that bell curve, at the median. Balls that land left of the knife stop in a bin. Balls that land right of it roll down a ramp into another identical board. Then do that again, and again, six stages in a staircase.
+
+![Six stages in a staircase, each with a knife edge at its median, after 1,000 simulated balls](../../assets/images/posts/goeschel-board-image-2.png)
+
+Because the knife sits at the median, every stage stops exactly half of the balls that reach it. Half stop in the first bin, a quarter in the second, then an eighth, a sixteenth, and so on. The bell curve didn't go anywhere, it's still in every stage. We're just using it as a perfectly fair coin.
+
+<Callout type="info">
+Fun detail: the knife doesn't _have_ to be at the median. If a fraction `p` of balls survive each stage, everything below still works, you just get a different exponent. That turns out to matter a lot when you build a real one (more on that below).
+</Callout>
+
+## Two Exponentials in Contention
+
+So far that's just a geometric distribution, and a geometric distribution has a thin tail. Each bin gets half as much as the one before, which is an _exponential_ decay. Not a power law.
+
+The last ingredient is the labels. Instead of numbering the bins 0, 1, 2, 3, each bin is worth a fixed factor `b` more than the one before:
+
+```txt
+bin k      0     1      2      3      4      5      6
+value     1   1.82   3.30   6.01   10.9   19.8   ≥36
+```
+
+And these labels are fixed before a single ball drops. Now we have two exponentials pulling against each other: the chance of reaching bin `k` shrinks exponentially, and the value of bin `k` grows exponentially. Put them together:
+
+```txt
+P(reach bin k) = (1/2)^k
+value of bin k:  x = b^k   →   k = ln x / ln b
+
+P(X ≥ x) = (1/2)^(ln x / ln b) = x^(-ln 2 / ln b)
+```
+
+That's exactly a Pareto distribution, `P(X ≥ x) = x^(-α)`, with:
+
+```txt
+α = ln 2 / ln b
+```
+
+To get the famous 80/20 rule you want `α ≈ 1.16`, so `b = 2^(1/1.16) ≈ 1.82`. That's where the weird bin values come from. And if you plot the share of balls with value ≥ x on log-log axes, you get a straight line with slope `-1.16`, which is the fingerprint of a power law.
+
+![Simulated balls on log-log axes landing on a straight line](../../assets/images/posts/goeschel-board-image-3.png)
+
+More generally, with survival probability `p` per stage:
+
+```txt
+α = ln(1/p) / ln b
+```
+
+so the knife position and the labels together set the exponent. Move the knife and you move α.
+
+## Here be the 80/20
+
+Here's something that surprised me once I actually ran the numbers for a board with seven bins (using the same ~700 balls as the acrylic board):
+
+| Bin | Value | Share of balls | Expected balls (of 700) | Share of the total value |
+| --- | --- | --- | --- | --- |
+| 0 | 1 | 50% | 350 | 9.1% |
+| 1 | 1.82 | 25% | 175 | 8.3% |
+| 2 | 3.30 | 12.5% | 88 | 7.5% |
+| 3 | 6.01 | 6.25% | 44 | 6.8% |
+| 4 | 10.9 | 3.1% | 22 | 6.2% |
+| 5 | 19.8 | 1.6% | 11 | 5.7% |
+| 6 | ≥36 | 1.6% | 11 | **56.3%** |
+
+The last bin holds 1.6% of the balls and **more than half of all the value**. That's because "≥36" is hiding an infinite staircase. If the board kept going, those balls would keep splitting into bins worth 36, 66, 119, 216, … and the average value of a ball in that last bin works out to about 198. If you naively count it at face value (36), the board only shows about a 62/20 split instead of 80/20. Count it at what it really stands for and you're back at 80/20.
+
+That's the whole fat-tail thing in one table. Most of the total lives in the part of the distribution you almost never see, and a physical board (or a dataset, or a backtest) has to cut it off somewhere. With `α = 1.16` the variance is technically infinite (it is for any `α ≤ 2`), so the "≥" in "≥36" is doing a _lot_ of work.
+
+## Nothing New Under the Sun
+
+I want to be upfront that the underlying math isn't new. "An exponentially growing quantity observed after an exponentially distributed amount of time gives a power law" is a known way to generate power laws. [Reed & Hughes (2002)](https://doi.org/10.1103/PhysRevE.66.067103) used it to explain why power laws show up everywhere from gene families to incomes to file sizes, and [Mitzenmacher's survey](https://doi.org/10.1080/15427951.2004.10129088) of generative models for power laws is a great rabbit hole if you want more.
+
+What I haven't seen before is the mechanical version: a board where you can _watch_ the survival process happen, with the bell curve hiding inside each stage as the coin.
+
+## Building It
+
+The animation is basically the blueprint: six identical stages, each one shifted down and to the right. I built a large one out of wood first.
+
+TODO: 2–3 paragraphs on the build. Keep it to decisions and problems:
+- peg spacing and why the pegs have to be identical
+- the knife edge and how precisely it has to sit at the median
+- what went wrong on the first test run and how it was fixed
+
+{/* TODO image: ![The wooden Goeschel board](../../assets/images/posts/goeschel-board-image-4.jpg) */}
+
+The first real test is where `α = ln(1/p) / ln b` stopped being theoretical. TODO: first-run split `p` and the resulting α. A knife that's off by a millimeter means the coin isn't 50/50 anymore, and a 55/45 coin per stage moves the exponent from 1.16 to TODO.
+
+### 1,000 Real Balls
+
+Then the real test: a thousand balls, same as the simulation, counted by weighing each bin.
+
+| Bin | Value | Predicted | Real |
+| --- | --- | --- | --- |
+| 0 | 1 | 500 | TODO |
+| 1 | 1.82 | 250 | TODO |
+| 2 | 3.30 | 125 | TODO |
+| 3 | 6.01 | 63 | TODO |
+| 4 | 10.9 | 31 | TODO |
+| 5 | 19.8 | 16 | TODO |
+| 6 | ≥36 | 16 | TODO |
+
+Fitted log-log slope: TODO (prediction: `-1.16`).
+
+{/* TODO image (frame from the S7Real scene): ![Real counts vs prediction on log-log axes](../../assets/images/posts/goeschel-board-image-5.png) */}
+
+TODO: honest reaction, close or not.
+
+## Mark II: wood -> acrylic
+
+The wooden one is big and does not fit on a desk, so I also made a small one out of clear and black acrylic. I cut the ball path into clear acrylic and the peg holes into black acrylic, then sandwiched them between a clear cover and a black back panel. The compact version below has five stages instead of six, with four rows of pegs in each. The labels still grow by a factor of 1.82, so the last bin now starts at 19.8. The board holds about 700 balls and resets with a flip. I'm making a small batch, so if you want one, [it's here](/goeschel-board).
+
+<GoeschelViewer />
+
+{/* TODO image: ![The acrylic Goeschel board on a desk](../../assets/images/posts/goeschel-board-image-6.jpg) */}
+
+## Closing Thoughts
+
+The thing I keep coming back to is that the difference between these two shapes isn't really about pegs at all. When many small effects **add up**, you get a bell curve. When things have to **survive** round after round, with the same odds each time, and the payoff grows each round, you get a power law. Heights add up. Wealth, followers and companies mostly survive and compound. And one board shows both: a bell curve hiding inside every stage, and a Pareto curve across them.
+
+* TODO: YouTube video link
+* TODO: animation source (Manim), if the repo is public
+* [Get a Goeschel board](/goeschel-board)

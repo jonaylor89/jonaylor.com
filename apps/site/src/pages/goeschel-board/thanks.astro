@@ -1,0 +1,29 @@
+---
+import Footer from "../../components/Footer.astro";
+import Navigation from "../../components/Navigation.astro";
+import { goeschelBoard } from "../../data/goeschel-board";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Thanks for your order - Goeschel Board"
+  description="Order confirmation for Goeschel Board."
+  noindex
+>
+  <Navigation />
+
+  <main class="max-w-2xl mx-auto px-5 md:px-10 py-10 min-h-screen">
+    <h1 class="text-3xl font-bold mb-4">Thanks for your order</h1>
+    <p class="text-lg text-text-secondary leading-relaxed mb-4">
+      Your Goeschel Board is on the list. Each board is made to order and ships within
+      {goeschelBoard.shipsWithinDays} days of ordering.
+    </p>
+    <p class="text-text-secondary leading-relaxed mb-8">
+      Questions about your order? Email
+      <a href={`mailto:${goeschelBoard.contactEmail}`} class="underline hover:opacity-70">{goeschelBoard.contactEmail}</a>.
+    </p>
+    <a href="/goeschel-board" class="underline hover:opacity-70">← Back to Goeschel Board</a>
+  </main>
+
+  <Footer />
+</BaseLayout>

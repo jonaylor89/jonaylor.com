@@ -1,0 +1,16 @@
+---
+// Dev-only previews of each checkout state, used by the Playwright tests.
+// getStaticPaths returns nothing in production builds, so these pages never ship.
+import GoeschelBoardPage from "../../../components/goeschel/GoeschelBoardPage.astro";
+import type { GoeschelStatus } from "../../../data/goeschel-board";
+
+export function getStaticPaths() {
+	if (!import.meta.env.DEV) return [];
+	const statuses: GoeschelStatus[] = ["available", "preorder", "sold-out"];
+	return statuses.map((status) => ({ params: { status }, props: { status } }));
+}
+
+const { status } = Astro.props as { status: GoeschelStatus };
+---
+
+<GoeschelBoardPage status={status} paymentLinkUrl="https://buy.stripe.com/test_preview" noindex />
