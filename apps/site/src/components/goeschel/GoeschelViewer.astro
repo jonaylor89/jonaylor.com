@@ -19,7 +19,10 @@ const layers = [
       <span>See layers</span>
     </button>
     <div class="markers" aria-hidden="true" hidden>{layers.map((_,i)=><span>{i+1}</span>)}</div>
-    <div class="hint">Drag to turn</div>
+    <div class="hint">
+      <svg width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true"><path d="M8 4C-2 6-1 13 12 13S26 6 16 4M9 10l3 3-3 3"/></svg>
+      Drag to turn
+    </div>
     </div>
     <ol class="layers" aria-label="Acrylic layers from front to back" hidden>
       {layers.map(([material,name],i)=><li><span>{i+1}</span><div>{name}<small>{material} acrylic</small></div></li>)}
@@ -88,6 +91,7 @@ const layers = [
           let clip: ReturnType<typeof board.select> | undefined;
           let cursor = 0;
           let focus = 0;
+          const stage = this.querySelector<HTMLElement>(".stage")!;
           const draw = () => {
             const amount = spread*spread*(3-2*spread);
             board.draw(yaw - 0.65*intro**3 - amount*1.06,
@@ -138,7 +142,12 @@ const layers = [
             }
             const counts = board.update(Math.max(time, 0));
             bins.forEach((bin,i) => {
-              if (bin.textContent !== String(counts[i])) bin.textContent = String(counts[i]);
+              if (bin.textContent === String(counts[i])) return;
+              bin.textContent = String(counts[i]);
+              bin.parentElement!.style.setProperty("--share", String(counts[i] / total));
+              if (!motion.matches && counts[i] && Number.isFinite(time) && !bin.getAnimations().length) {
+                bin.animate([{textShadow:"0 0 10px #68deff"}, {textShadow:"0 0 0 transparent"}], 340);
+              }
             });
             draw();
             const complete = counts.reduce((a,b)=>a+b,0) === total;
@@ -147,6 +156,7 @@ const layers = [
             follow.disabled = resetting;
             if (complete) {
               if (!status.textContent) status.textContent = counts.map((n,i)=>n+" balls in bin "+goeschelBins[i]).join(", ");
+              if (Number.isFinite(time) && board.isFading(time) && !paused) schedule();
             } else if (!paused) schedule();
           };
           function schedule() {
@@ -221,8 +231,25 @@ const layers = [
             draw();
           }
           canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId);
+          // Moving a studio light on an idle board only needs a redraw.
+          let lightingQueued = false;
+          function lightAt(x:number,y:number) {
+            board.lightAt(x,y);
+            stage.style.setProperty("--light-x", (33+x*15)+"%");
+            stage.style.setProperty("--light-y", (44+y*12)+"%");
+            if (queued || lightingQueued) return;
+            lightingQueued = true;
+            requestAnimationFrame(() => {
+              lightingQueued = false;
+              if (!queued && this.visible && this.isConnected) draw();
+            });
+          }
+          canvas.onpointerleave = () => lightAt(0,0);
           canvas.onpointermove = e => {
             if (canvas.hasPointerCapture(e.pointerId)) rotate(e.movementX*0.012,e.movementY*0.006);
+            else if (e.pointerType === "mouse" && !motion.matches) {
+              lightAt(e.offsetX / canvas.clientWidth * 2 - 1, e.offsetY / canvas.clientHeight * 2 - 1);
+            }
           };
           canvas.onkeydown = e => {
             if (e.key === "Home") rotate((expanded ? -.19 : 0)-yaw,(expanded ? .055 : 0)-pitch);
@@ -255,29 +282,37 @@ const layers = [
     display:block;
     max-width: 30rem;
     margin: 1.5rem auto;
-    background:#141417;
+    --ice:#87ddff;
+    --ink:#06101c;
+    --line: #95d8ff24;
+    background:var(--ink);
     border-radius:1rem;
-    color:#fff9eb;
+    color:#f2fbff;
     overflow:hidden;
     font: .8125rem/1.4 var(--font-mono);
-    box-shadow: 0 12px 36px #0002;
+    box-shadow: 0 16px 44px #02172b26, 0 2px 6px #02172b16;
   }
   [hidden] { display:none }
   .stage {
     position:relative;
     overflow:hidden;
-    background:radial-gradient(ellipse at 30% 54%, #c4ad87 0%, #66615e 33%, #333338 66%, #151519 95%);
+    background:
+      radial-gradient(ellipse 70% 62% at var(--light-x,33%) var(--light-y,44%), #51cfff66, transparent),
+      radial-gradient(ellipse 85% 70% at 74% 55%, #295981 0%, #0e2b46 58%, var(--ink) 100%);
   }
   .stage:has([data-layers]:not([hidden])) {padding-top:2.2rem}
   .markers {position:absolute;inset:2.2rem 0 0;pointer-events:none}
   .stage::before {
     content:"";position:absolute;inset:0;
-    background:linear-gradient(174deg, transparent 77%, #18171955 77.2%, #141417 98%);
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 54% 4% at 50% 95%, #44caff40, transparent),
+      linear-gradient(180deg,transparent 69%, var(--ink) 100%);
   }
   [data-layers] {
     position:absolute;top:.5rem;left:.65rem;
-    background:#14171ee8;
-    border:1px solid #ffffff3b;
+    background:#08192cb3;color:#d5f3ff;
+    border:1px solid #8edbff45;
     padding:.5rem .7rem;
     font-size:.8rem;
   }
@@ -287,47 +322,79 @@ const layers = [
     font:600 .92rem/1.35 var(--font-figtree),sans-serif;
   }
   .layers li {display:flex;align-items:center;gap:.6rem}
-  .layers small {display:block;color:#bfc8d2;font-weight:400}
+  .layers small {display:block;color:#a0bcd0;font-weight:400}
   .markers span,.layers span {
     display:grid;place-items:center;
     width:1.55rem;height:1.55rem;border-radius:50%;
-    background:#daeffb;color:#11151b;border:1px solid #c4d9e7;
+    background:var(--ice);color:var(--ink);border:1px solid #aceaff;
     font:600 .78rem var(--font-mono);
   }
-  .markers span {position:absolute;transform:translate(-50%,12%);pointer-events:none}
-  .markers span:nth-child(n+3),.layers li:nth-child(n+3) span {background:#121417;color:white}
-  .stage:has([data-layers]:not([hidden])) .hint {top:1.05rem;bottom:auto}
-  .hint {position:absolute;bottom:.25rem;right:.9rem;font-size:.68rem;color:white;text-shadow:0 1px 3px black;pointer-events:none}
+  .markers span {box-shadow:0 0 18px #36beff44;position:absolute;transform:translate(-50%,12%);pointer-events:none}
+  .markers span:nth-child(n+3),.layers li:nth-child(n+3) span {background:var(--ink);color:var(--ice)}
+  [data-layers][hidden] ~ .hint {display:none}
+  .hint {position:absolute;top:1.05rem;right:.9rem;display:flex;align-items:center;gap:.35rem;font-size:.69rem;color:#c0dced;text-shadow:0 1px 3px #001528;pointer-events:none}
   img {width:100%; margin:0; object-fit:contain; height:calc(clamp(365px, 65svh, 600px) + 154px)}
   canvas {
     width:100%;
     height:clamp(365px, 65svh, 600px);
     cursor:grab;
     touch-action:pan-y;
-    filter:drop-shadow(10px 14px 12px #0009);
+    filter:drop-shadow(7px 12px 11px #000c19b0);
   }
   canvas:active {cursor:grabbing}
-  canvas:focus-visible {outline:2px solid #ffda70;outline-offset:-3px}
-  .bins,.replay {height:3.75rem;padding:.6rem .8rem}
-  .bins {display:grid;grid-template-columns:repeat(6,1fr);text-align:center;color:#cdb899;font-size:.73rem}
-  b {display:block; color:#fffaf3; font-size:.94rem;font-weight:500}
+  :is(canvas,button,input):focus-visible {outline:2px solid var(--ice);outline-offset:3px}
+  canvas:focus-visible {outline-offset:-3px}
+  .bins,.replay {height:4.5rem;padding:.6rem .9rem}
+  .bins {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:.45rem;
+    text-align:center;
+    color:var(--ice);
+    font-size:.75rem;
+    font-variant-numeric:tabular-nums;
+  }
+  .bins span {position:relative}
+  .bins span::before,.bins span::after {
+    content:"";position:absolute;bottom:0;left:0;right:0;height:2px;border-radius:1rem;
+    background:var(--line);
+  }
+  .bins span::after {
+    background:linear-gradient(90deg,#229cde,#9ceaff);
+    box-shadow:0 0 7px #38bdf887;
+    transform-origin:left;
+    transform:scaleX(var(--share,0));
+  }
+  b {display:block;color:#fff;font-size:1.08rem;font-weight:500;margin-top:.12rem}
   .replay div {display:flex;justify-content:space-between;font-size:.75rem}
-  .replay span:last-child {color:#ffda91}
-  input {width:100%;accent-color:#ffce74;cursor:ew-resize;margin:.5rem 0 0}
-  .controls {display:flex;align-items:center;justify-content:center;gap:.5rem;border-top:1px solid #ffffff18;padding:.8rem}
+  .replay span:last-child {color:var(--ice)}
+  input {width:100%;accent-color:var(--ice);cursor:ew-resize;margin:.65rem 0 0}
+  .controls {display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.6rem .9rem 1rem}
   button {
-    display:flex;align-items:center;justify-content:center;gap:.35rem;
+    display:flex;align-items:center;justify-content:center;gap:.45rem;
     cursor:pointer;
-    padding:.65rem .75rem;
+    padding:.72rem .75rem;
     border-radius:2rem;
-    background:#28282d;
-    font:600 .9rem/1.3 var(--font-figtree),sans-serif;
+    background:linear-gradient(#132b41,#0c1d30);
+    border:1px solid #89dfff33;
+    font:600 .91rem/1.3 var(--font-figtree),sans-serif;
     white-space:nowrap;
   }
-  .controls button:first-child {background:#ffe1a4;color:#201804;flex:1}
-  .controls button:last-child {flex:1}
-  .controls button:last-child::before {content:"";width:.6rem;height:.6rem;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#ffc75e 42%,#985011);box-shadow:0 0 8px #ffbe4455}
-  button:enabled:hover {filter:brightness(1.18)}
+  [data-flip] {
+    flex:1;
+    color:#03182b;
+    background:linear-gradient(170deg,#b4f2ff,#74d3ff 66%,#56bdfa);
+    box-shadow:inset 0 1px #e5faff9e,0 3px 18px #008fff30;
+  }
+  [data-follow] {flex:1}
+  [data-follow]::before {content:"";width:.62rem;height:.62rem;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#ffc75e 42%,#985011);box-shadow:0 0 9px #ffbe4477}
+  .replay:not([hidden]) ~ .controls [data-follow]::before {display:none}
+  button:enabled:hover {filter:brightness(1.13);border-color:#9ce5ff88}
+  button:disabled {cursor:default;opacity:.65}
+  @media(prefers-reduced-motion:no-preference) {
+    button {transition:filter .18s,border-color .18s,transform .18s}
+    button:enabled:active {transform:scale(.97)}
+  }
   @media(max-width:400px) {
     .controls {gap:.3rem;padding:.65rem .4rem}
     button {font-size:.8rem;padding:.7rem .45rem}

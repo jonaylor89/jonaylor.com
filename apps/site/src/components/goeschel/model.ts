@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { goeschelBins } from "../../data/goeschel-board";
 import { bolts, pegCenters, pegSheet, plateGeometry, plateShape } from "./plate";
-import { position, pour, total } from "./pour";
-import { clearAcrylic, glow, studio } from "./studio";
+import { floor, position, pour, total } from "./pour";
+import { clearAcrylic, glow, landingLight, studio } from "./studio";
 
 export function model(canvas: HTMLCanvasElement) {
 	const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
@@ -32,15 +32,15 @@ export function model(canvas: HTMLCanvasElement) {
 		shininess: 54,
 	});
 	const edge = new THREE.MeshPhongMaterial({
-		color: 0x524d45,
+		color: 0x455d74,
 		envMap,
 		combine: THREE.MixOperation,
 		reflectivity: 0.52,
-		specular: 0xece7dc,
+		specular: 0xe1f6ff,
 		shininess: 40,
 	});
 	const black = new THREE.MeshPhongMaterial({ color: 0x0e0e11, specular: 0x32373e, shininess: 55 });
-	const pegMaterial = new THREE.MeshPhongMaterial({ color: 0x646b78, specular: 0x53565a });
+	const pegMaterial = new THREE.MeshPhongMaterial({ color: 0x7eacc6, specular: 0xe9fbff });
 	const hardware = new THREE.Group();
 	board.add(hardware);
 	function part(
@@ -57,11 +57,12 @@ export function model(canvas: HTMLCanvasElement) {
 	}
 	// Sheet thicknesses are illustrative. The cutout is centered on the ball plane.
 	const plain = new RoundedBoxGeometry(205, 375, 2, 2, 0.45);
+	const softbox = new THREE.Vector2();
 	const sheets = [
 		part(plain, black, 102.5, 187.5, -4.5),
 		part(plateGeometry(pegSheet(), 2), black, 102.5, 187.5, -2.5),
-		part(plateGeometry(plateShape(), 3), clearAcrylic(0.095), 102.5, 187.5, 0),
-		part(plain, clearAcrylic(0.018), 102.5, 187.5, 2.5),
+		part(plateGeometry(plateShape(), 3), clearAcrylic(0.1, softbox), 102.5, 187.5, 0),
+		part(plain, clearAcrylic(0.018, softbox), 102.5, 187.5, 2.5),
 	];
 	board.add(...sheets);
 	const depths = sheets.map((sheet) => sheet.position.z);
@@ -69,7 +70,7 @@ export function model(canvas: HTMLCanvasElement) {
 		const lines = new THREE.LineSegments(
 			new THREE.EdgesGeometry(sheet.geometry, 16),
 			new THREE.LineBasicMaterial({
-				color: i < 2 ? 0x8d9cab : 0xc3eafa,
+				color: i < 2 ? 0x78b6d6 : 0x8ce3ff,
 				transparent: true,
 				opacity: i < 2 ? 0.44 : 0.43,
 			})
@@ -109,6 +110,18 @@ export function model(canvas: HTMLCanvasElement) {
 	const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), steel, total);
 	beads.frustumCulled = false;
 	hardware.add(beads);
+	const pool = landingLight();
+	const lights = goeschelBins.map((_, i) => {
+		const material = new THREE.MeshBasicMaterial({
+			map: pool,
+			blending: THREE.AdditiveBlending,
+			transparent: true,
+			depthWrite: false,
+		});
+		const mesh = part(new THREE.PlaneGeometry(28, 23), material, 29.5 + 30 * i, floor, 1.1);
+		return { mesh, material };
+	});
+	const landed = goeschelBins.map(() => -Infinity);
 	// Replay a real trajectory from this pour. Prefer a ball in the last bin.
 	const gold = part(
 		new THREE.SphereGeometry(1, 32, 24),
@@ -137,6 +150,12 @@ export function model(canvas: HTMLCanvasElement) {
 	let zoom = 1;
 	const counts = goeschelBins.map(() => 0);
 	return {
+		isFading(time: number) {
+			return time - Math.max(...landed) < 0.36;
+		},
+		lightAt(x: number, y: number) {
+			softbox.set(x * 0.16, y * 0.09);
+		},
 		reset() {
 			balls = pour();
 		},
@@ -150,6 +169,7 @@ export function model(canvas: HTMLCanvasElement) {
 			const elapsed = hero.path[0].time + t;
 			const { x, y } = position(hero, elapsed);
 			beads.visible = false;
+			for (const { mesh } of lights) mesh.visible = false;
 			gold.visible = trail.visible = true;
 			gold.position.set(x - 102.5, 187.5 - y, 0);
 			const sample = { ...hero };
@@ -176,11 +196,20 @@ export function model(canvas: HTMLCanvasElement) {
 			gold.visible = trail.visible = false;
 			beads.visible = true;
 			counts.fill(0);
+			landed.fill(-Infinity);
 			for (const ball of balls) {
 				const { x, y } = position(ball, time);
 				beads.setMatrixAt(ball.id, matrix.makeTranslation(x - 102.5, 187.5 - y, 0));
-				if (ball.segment === ball.path.length - 1) counts[ball.bin]++;
+				if (ball.segment === ball.path.length - 1) {
+					counts[ball.bin]++;
+					landed[ball.bin] = Math.max(landed[ball.bin], ball.path[ball.segment].time);
+				}
 			}
+			lights.forEach(({ mesh, material }, i) => {
+				mesh.visible = counts[i] > 0;
+				mesh.position.y = 187.5 - floor + Math.ceil(counts[i] / 12) * 1.85;
+				material.opacity = 0.11 + 0.53 * Math.max(0, 1 - (time - landed[i]) / 0.36) ** 2;
+			});
 			beads.instanceMatrix.needsUpdate = true;
 			return counts;
 		},

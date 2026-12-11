@@ -163,7 +163,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
               bin. Balls landing right of it roll down a ramp into the next stage.
             </p>
           </li>
-          <li class="gb-step" style="--gb-step: var(--gb-gold)">
+          <li class="gb-step" style="--gb-step: var(--gb-ice)">
             <h3 class="text-lg font-semibold mb-1">3. A staircase</h3>
             <p class="text-text-secondary leading-relaxed">
               The compact board has five stages. Half the balls stop in the first bin, a quarter in the second,
@@ -221,7 +221,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
         P(X ≥ x) = x<sup>−α</sup>
       </p>
       <p class="gb-formula">
-        α = ln 2 / ln 1.82 ≈ <span class="gb-gold">1.16</span>
+        α = ln 2 / ln 1.82 ≈ <span class="gb-ice">1.16</span>
       </p>
       <p class="leading-relaxed mt-4 max-w-2xl">
         To reach a bin worth 1.82<sup>k</sup>, a ball has to land right of the
@@ -229,7 +229,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
         Writing that as a power of the bin's value gives a Pareto tail with exponent α ≈ 1.16.
         That's the exponent behind the 80/20 rule: the top 20% hold 80% of the total.
         A <span class="gb-blue">bell curve</span> does the work in every stage, and a
-        <span class="gb-gold">Pareto curve</span> comes out across them.
+        <span class="gb-ice">Pareto curve</span> comes out across them.
       </p>
       {(youtubeUrl || writeupUrl) && (
         <p class="mt-4" data-goeschel-more>
@@ -414,11 +414,11 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
 </script>
 
 <style>
-  /* Accents from the animation; scoped to this page only. */
+  /* Shared palette for the viewer and the staircase explanation. */
   .gb {
-    --gb-ink: #0b0d11;
+    --gb-ink: #06101c;
     --gb-knife: #fc6255;
-    --gb-gold: #f4c542;
+    --gb-ice: #7dd3fc;
     --gb-blue: #58c4dd;
   }
 
@@ -489,7 +489,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
   .gb-bar {
     width: 100%;
     min-height: 2px;
-    background: var(--gb-gold);
+    background: linear-gradient(var(--gb-ice), #2996ce);
     border-radius: 0.25rem 0.25rem 0 0;
   }
 
@@ -518,8 +518,8 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
     margin-bottom: 0.25rem;
   }
 
-  .gb-gold {
-    color: var(--gb-gold);
+  .gb-ice {
+    color: var(--gb-ice);
   }
 
   .gb-knife {
