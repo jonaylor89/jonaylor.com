@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { goeschelBoard } from "../src/data/goeschel-board";
+import { goeschelBins, goeschelBoard } from "../src/data/goeschel-board";
 import { shortlinks } from "../src/shortlinks";
 import worker from "../src/worker";
 
@@ -185,6 +185,28 @@ test.describe("Interactive Goeschel Board", () => {
 		await expect(board.getByRole("status")).toContainText("balls in bin ≥36");
 		await expect(board.locator("b")).toHaveCount(7);
 		await expect(board.getByText("Pause")).toBeHidden();
+	});
+
+	test("follows a ball from this pour and scrubs both ways", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/goeschel-board");
+		const board = page.locator(viewer);
+		const bins = board.locator("b");
+		await expect(board.getByRole("status")).toContainText("balls in bin");
+		const before = await bins.allTextContents();
+		await board.getByText("Follow a ball").click();
+		const timeline = board.getByRole("slider");
+		await expect(board.getByText("Stage 1 / 6")).toBeVisible();
+		await timeline.press("End");
+		const last = before.findLastIndex((value) => Number(value) > 0);
+		await expect(board.locator("[data-step]")).toHaveText(`Bin ${goeschelBins[last]}`);
+		await expect(board.locator("[data-odds]")).toContainText(`1/${2 ** last}`);
+		await timeline.press("Home");
+		await expect(board.getByText("Stage 1 / 6")).toBeVisible();
+		await board.getByText("Resume").click();
+		await expect.poll(async () => Number(await timeline.inputValue())).toBeGreaterThan(0);
+		await board.getByText("Full board").click();
+		await expect(bins).toHaveText(before);
 	});
 
 	test("keeps the staircase poster without WebGL", async ({ page }) => {

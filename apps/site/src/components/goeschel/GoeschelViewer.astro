@@ -5,14 +5,21 @@ import { goeschelBins } from "../../data/goeschel-board";
 <goeschel-viewer class="not-prose">
   <img src="/goeschel-board/staircase-poster.jpg" alt="Six Galton stages feeding seven bins, with about half as many balls at each successive stage" />
   <div hidden>
+    <div class="stage">
     <canvas tabindex="0" role="img" aria-label="3D Goeschel Board. Drag or use the arrow keys to turn. Press Home to center."></canvas>
+    <div class="hint">Drag to turn</div>
+    </div>
+    <div class="replay" hidden>
+      <div><span data-step></span><span data-odds></span></div>
+      <input type="range" aria-label="Ball replay position" min="0" max="1000" value="0" />
+    </div>
     <div class="bins" aria-label="Bin values and ball counts" role="group">
       {goeschelBins.map(label => <span>{label}<b>0</b></span>)}
     </div>
     <div class="controls">
-      <button type="button" data-flip>Flip board</button>
+      <button type="button" data-flip><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Flip board</button>
       <button type="button" data-pause>Pause</button>
-      <span>Drag to turn</span>
+      <button type="button" data-follow><span>Follow a ball</span></button>
     </div>
     <span class="sr-only" role="status"></span>
   </div>
@@ -42,19 +49,47 @@ import { goeschelBins } from "../../data/goeschel-board";
           const status = this.querySelector<HTMLElement>("[role=status]")!;
           const bins = this.querySelectorAll("b");
           const motion = matchMedia("(prefers-reduced-motion: reduce)");
-          let yaw = -0.24;
-          let pitch = 0.06;
+          const follow = this.querySelector<HTMLButtonElement>("[data-follow]")!;
+          const scrub = this.querySelector("input")!;
+          const step = this.querySelector<HTMLElement>("[data-step]")!;
+          const odds = this.querySelector<HTMLElement>("[data-odds]")!;
+          const replay = this.querySelector<HTMLElement>(".replay")!;
+          const results = this.querySelector<HTMLElement>(".bins")!;
+          let yaw = -0.36;
+          let intro = motion.matches ? 0 : 1;
+          let pitch = 0.12;
           let time = Infinity;
           let paused = false;
           let resetting = false;
           let last = 0;
           let queued = false;
-          const draw = () => board.draw(yaw,pitch + Math.min(time,0)*Math.PI*2/0.9);
+          let clip: ReturnType<typeof board.select> | undefined;
+          let cursor = 0;
+          let focus = 0;
+          const draw = () => board.draw(yaw - 0.65*intro**3, pitch + (clip ? 0 : Math.min(time,0)*Math.PI*2/0.9));
           const frame = (now:number) => {
             queued = false;
             if (!this.visible || !this.isConnected) return;
-            if (!paused) time += Math.min((now-last)/1000,0.05);
+            const dt = Math.min((now-last)/1000,0.08);
             last = now;
+            if (intro > 0) {
+              intro = Math.max(0, intro - dt / 1.45);
+              schedule();
+            }
+            if (clip) {
+              if (focus < 1) focus = Math.min(1, focus + dt * 1.15);
+              else if (!paused) cursor = Math.min(clip.duration, cursor + dt * 0.32);
+              const passed = board.follow(cursor, focus*focus*(3-2*focus));
+              const done = cursor >= clip.duration;
+              step.textContent = done ? "Bin " + goeschelBins[clip.bin] : "Stage " + Math.min(6, passed + 1) + " / 6";
+              odds.textContent = passed ? "Chance to reach here · 1/" + 2**passed : "700 balls at the start";
+              scrub.value = String(1000 * cursor / clip.duration);
+              pause.textContent = done ? "Replay" : paused ? "Resume" : "Pause";
+              draw();
+              if (focus < 1 || (!paused && !done)) schedule();
+              return;
+            }
+            if (!paused) time += dt;
             // Keep the previous pour visible until the backing faces the camera.
             if (resetting && time < -0.45) {
               draw();
@@ -72,8 +107,9 @@ import { goeschelBins } from "../../data/goeschel-board";
             draw();
             const complete = counts.reduce((a,b)=>a+b,0) === total;
             pause.hidden = complete;
+            follow.disabled = resetting;
             if (complete) {
-              status.textContent = counts.map((n,i)=>n+" balls in bin "+goeschelBins[i]).join(", ");
+              if (!status.textContent) status.textContent = counts.map((n,i)=>n+" balls in bin "+goeschelBins[i]).join(", ");
             } else if (!paused) schedule();
           };
           function schedule() {
@@ -81,23 +117,51 @@ import { goeschelBins } from "../../data/goeschel-board";
             queued = true;
           }
           this.renderFrame = schedule;
-          flip.onclick = () => {
-            resetting = true;
-            pause.hidden = true;
-            time = motion.matches ? Infinity : -0.9;
-            paused = false;
+          function showReplay(active: boolean) {
+            intro = 0;
+            replay.hidden = !active;
+            results.hidden = active;
+            follow.querySelector("span")!.textContent = active ? "Full board" : "Follow a ball";
+            pause.hidden = !active;
             pause.textContent = "Pause";
-            status.textContent = "";
-            yaw = -0.24;
-            pitch = 0.06;
+            yaw = active ? -0.18 : -0.36;
+            pitch = active ? 0.17 : 0.12;
+            paused = false;
+            schedule();
+          }
+          follow.onclick = () => {
+            clip = clip ? undefined : board.select();
+            showReplay(!!clip);
+            cursor = 0;
+            focus = motion.matches ? 1 : 0;
+            paused = !!clip && motion.matches;
+          };
+          scrub.oninput = () => {
+            if (!clip) return;
+            cursor = clip.duration * Number(scrub.value) / 1000;
+            focus = 1;
+            paused = true;
             schedule();
           };
+          flip.onclick = () => {
+            if (clip) board.update(Math.max(time, 0));
+            clip = undefined;
+            resetting = true;
+            follow.disabled = true;
+            time = motion.matches ? Infinity : -0.9;
+            status.textContent = "";
+            showReplay(false);
+          };
           pause.onclick = () => {
-            paused = !paused;
+            if (clip && cursor >= clip.duration) {
+              cursor = 0;
+              paused = false;
+            } else paused = !paused;
             pause.textContent = paused ? "Resume" : "Pause";
             schedule();
           };
           function rotate(dx:number,dy:number) {
+            intro = 0;
             yaw += dx;
             pitch = Math.max(-0.45, Math.min(0.45,pitch+dy));
             draw();
@@ -135,50 +199,59 @@ import { goeschelBins } from "../../data/goeschel-board";
 <style>
   goeschel-viewer {
     display:block;
-    max-width: 28rem;
+    max-width: 30rem;
     margin: 1.5rem auto;
-    background: radial-gradient(ellipse at 42% 34%, #415466, #101823 64%, #0b0d11);
-    border-radius: .75rem;
-    color: #edf5ff;
+    background:#141417;
+    border-radius:1rem;
+    color:#fff9eb;
     overflow:hidden;
-    font: 0.8125rem/1.4 var(--font-mono);
+    font: .8125rem/1.4 var(--font-mono);
+    box-shadow: 0 12px 36px #0002;
   }
   [hidden] { display:none }
-  img { width:100%; margin:0; object-fit:contain; height:calc(clamp(350px, 62svh, 540px) + 112px) }
+  .stage {
+    position:relative;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 30% 54%, #c4ad87 0%, #66615e 33%, #333338 66%, #151519 95%);
+  }
+  .stage::before {
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(174deg, transparent 77%, #18171955 77.2%, #141417 98%);
+  }
+  .hint {position:absolute;bottom:.25rem;right:.9rem;font-size:.68rem;color:#f3eee2cc;pointer-events:none}
+  img {width:100%; margin:0; object-fit:contain; height:calc(clamp(365px, 65svh, 600px) + 116px)}
   canvas {
     width:100%;
-    height:clamp(350px, 62svh, 540px);
+    height:clamp(365px, 65svh, 600px);
     cursor:grab;
     touch-action:pan-y;
-    filter:drop-shadow(6px 10px 10px #0008);
+    filter:drop-shadow(10px 14px 12px #0009);
   }
-  canvas:active { cursor:grabbing }
-  canvas:focus-visible { outline:2px solid #58c4dd; outline-offset:-3px }
-  .bins {
-    display:grid;
-    grid-template-columns:repeat(7,1fr);
-    text-align:center;
-    color:#ffda70;
-    font-size:.75rem;
-    padding:0 .5rem .75rem;
-  }
-  b {display:block; color:white; font-size: .9rem}
-  .controls {
-    display:flex;
-    align-items:center;
-    gap:.5rem;
-    border-top:1px solid #ffffff24;
-    padding:.75rem;
-    flex-wrap:wrap;
-  }
+  canvas:active {cursor:grabbing}
+  canvas:focus-visible {outline:2px solid #ffda70;outline-offset:-3px}
+  .bins,.replay {height:3.75rem;padding:.6rem .8rem}
+  .bins {display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:#cdb899;font-size:.73rem}
+  b {display:block; color:#fffaf3; font-size:.94rem;font-weight:500}
+  .replay div {display:flex;justify-content:space-between;font-size:.75rem}
+  .replay span:last-child {color:#ffda91}
+  input {width:100%;accent-color:#ffce74;cursor:ew-resize;margin:.5rem 0 0}
+  .controls {display:flex;align-items:center;justify-content:center;gap:.5rem;border-top:1px solid #ffffff18;padding:.8rem}
   button {
+    display:flex;align-items:center;justify-content:center;gap:.35rem;
     cursor:pointer;
-    padding:.55rem .75rem;
-    border-radius:.4rem;
-    background:#273342;
-    font-weight:600;
+    padding:.65rem .75rem;
+    border-radius:2rem;
+    background:#28282d;
+    font:600 .9rem/1.3 var(--font-figtree),sans-serif;
+    white-space:nowrap;
   }
-  button:first-child { background:#f4c542; color:#0b0d11 }
-  button:enabled:hover { filter:brightness(1.15) }
-  .controls span { margin-left:auto; color:#bfccdb; font-size:.75rem }
+  button:first-child {background:#ffe1a4;color:#201804;flex:1}
+  button:last-child {flex:1}
+  button:last-child::before {content:"";width:.6rem;height:.6rem;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#ffc75e 42%,#985011);box-shadow:0 0 8px #ffbe4455}
+  button:enabled:hover {filter:brightness(1.18)}
+  @media(max-width:400px) {
+    .controls {gap:.3rem;padding:.65rem .4rem}
+    button {font-size:.8rem;padding:.7rem .45rem}
+    .replay div {font-size:.67rem}
+  }
 </style>

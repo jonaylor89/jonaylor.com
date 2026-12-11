@@ -9,15 +9,15 @@ export const total = 700;
 export const spacing = 2.4;
 export const release = 0.019;
 
-type Point = { x: number; y: number; time: number; arc: number };
+type Point = { x: number; y: number; time: number; arc: number; peg: boolean };
 
 export function pour() {
 	const balls = Array.from({ length: total }, (_, id) => {
 		const path: Point[] = [];
 		let time = id * release;
-		function move(x: number, y: number, duration: number, arc = 0) {
+		function move(x: number, y: number, duration: number, arc = 0, peg = false) {
 			time += duration;
-			path.push({ x, y, time, arc });
+			path.push({ x, y, time, arc, peg });
 		}
 
 		move(24, 38, 0);
@@ -27,7 +27,7 @@ export function pour() {
 			let offset = 0;
 			for (let row = 1; row <= 5; row++) {
 				offset += Math.random() < 0.5 ? -2 : 2;
-				move(x + offset, y + row * 5 - 2, 0.075, 2);
+				move(x + offset, y + row * 5 - 2, 0.075, 2, true);
 			}
 			if (offset < 0) break;
 
@@ -63,6 +63,7 @@ export function pour() {
 
 export function position(ball: ReturnType<typeof pour>[number], elapsed: number) {
 	const { path, id } = ball;
+	while (ball.segment > 0 && elapsed < path[ball.segment].time) ball.segment--;
 	if (elapsed < path[0].time) {
 		// Ten layers drain into the throat from the sloping reservoir.
 		const remaining = id - elapsed / release;
@@ -74,5 +75,7 @@ export function position(ball: ReturnType<typeof pour>[number], elapsed: number)
 	const b = path[ball.segment + 1];
 	if (!b) return a;
 	const t = (elapsed - a.time) / (b.time - a.time);
-	return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - 4 * b.arc * t * (1 - t) };
+	// Deflect sideways on contact, clearing the peg before gravity takes over.
+	const sideways = b.peg ? 1 - (1 - t) ** 4 : t;
+	return { x: a.x + (b.x - a.x) * sideways, y: a.y + (b.y - a.y) * t - 4 * b.arc * t * (1 - t) };
 }
