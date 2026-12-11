@@ -49,7 +49,7 @@ function photo(name: string): ImageMetadata | undefined {
 const photoSlots = [
 	{ name: "board-front", alt: "Goeschel Board standing upright, balls settled in the bins" },
 	{ name: "board-angle", alt: "Goeschel Board at an angle, showing the clear acrylic layers" },
-	{ name: "board-detail", alt: "Close-up of the pegs and a red knife edge" },
+	{ name: "board-detail", alt: "Close-up of the pegs and a knife edge" },
 ].map((slot) => ({ ...slot, image: photo(slot.name) }));
 const ogPhoto = photo("og");
 
@@ -66,7 +66,7 @@ const ogImage = ogPhoto ?? photoSlots.find((slot) => slot.image)?.image ?? fallb
 const absolute = (src: string) => new URL(src, Astro.site).toString();
 const productImages = photoSlots.flatMap((slot) => (slot.image ? [absolute(slot.image.src)] : []));
 const description =
-	"A clear acrylic Galton board that makes a Pareto distribution instead of a bell curve. Six Galton stages in a staircase, each split by a knife at its median, sort about 700 steel balls into the 80/20 rule.";
+	"A clear acrylic Galton board that makes a Pareto distribution instead of a bell curve. Five Galton stages in a staircase, each split by a knife at its median, sort about 700 steel balls into the 80/20 rule.";
 
 const productJsonLd = {
 	"@context": "https://schema.org",
@@ -99,7 +99,7 @@ const writeup = await getEntry("posts", "i-built-a-galton-board-for-the-80-20-ru
 const includeDrafts = import.meta.env.PUBLIC_INCLUDE_DRAFTS === "true";
 const writeupUrl = writeup && (includeDrafts || !writeup.data.draft) ? `/blog/${writeup.id}` : null;
 
-const binHeights = [100, 50, 25, 12.5, 6.25, 3.125, 3.125];
+const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
 ---
 
 <BaseLayout
@@ -120,7 +120,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 3.125, 3.125];
         <h1 id="gb-title" class="text-3xl sm:text-4xl font-bold mb-3">Goeschel Board</h1>
         <p class="text-xl text-text-secondary mb-5">A Galton board for the 80/20 rule.</p>
         <p class="text-text-secondary leading-relaxed mb-6">
-          A normal Galton board piles balls into a bell curve. This one stacks six small Galton stages
+          A normal Galton board piles balls into a bell curve. This one stacks five small Galton stages
           in a staircase and cuts each one at its median, so half the balls stop at the first stage,
           a quarter at the next, an eighth after that. The pile they leave is a Pareto distribution.
           It's clear acrylic, so you can see every peg and knife, and you reset it by flipping it over.
@@ -166,7 +166,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 3.125, 3.125];
           <li class="gb-step" style="--gb-step: var(--gb-gold)">
             <h3 class="text-lg font-semibold mb-1">3. A staircase</h3>
             <p class="text-text-secondary leading-relaxed">
-              Six stages are stacked. Half the balls stop in the first bin, a quarter in the second,
+              The compact board has five stages. Half the balls stop in the first bin, a quarter in the second,
               an eighth in the third, and so on down the stairs.
             </p>
           </li>
@@ -188,7 +188,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 3.125, 3.125];
             <source src="/goeschel-board/staircase.webm" type="video/webm" />
             <source src="/goeschel-board/staircase.mp4" type="video/mp4" />
           </video>
-          <figcaption class="text-sm text-text-muted mt-2">1,000 balls through the staircase (animation).</figcaption>
+          <figcaption class="text-sm text-text-muted mt-2">The original six-stage design with 1,000 balls. The compact board uses five stages.</figcaption>
         </figure>
       </div>
 
@@ -238,7 +238,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 3.125, 3.125];
           {writeupUrl && (
             <>
               The <a href={writeupUrl} class="underline hover:opacity-70" data-goeschel-writeup>write-up</a> has
-              the derivation, and why the ≥36 bin holds over half the value.
+              the derivation, and why the original six-stage board’s ≥36 bin holds over half the value.
             </>
           )}
         </p>
@@ -465,7 +465,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 3.125, 3.125];
 
   .gb-bins {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.25rem;
     max-width: 36rem;
   }

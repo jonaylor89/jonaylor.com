@@ -1,6 +1,4 @@
 import * as THREE from "three";
-import { goeschelBins } from "../../data/goeschel-board";
-import { stages } from "./pour";
 
 function texture(w: number, h: number, paint: (ctx: CanvasRenderingContext2D) => void) {
 	const image = document.createElement("canvas");
@@ -41,53 +39,6 @@ export function studio() {
 	return map;
 }
 
-export function dial() {
-	return texture(1640, 3000, (ink) => {
-		ink.scale(8, 8);
-		const wash = ink.createLinearGradient(0, 0, 205, 375);
-		wash.addColorStop(0, "#252731");
-		wash.addColorStop(0.4, "#101219");
-		wash.addColorStop(1, "#1c1b20");
-		ink.fillStyle = wash;
-		ink.fillRect(0, 0, 205, 375);
-		ink.lineWidth = 0.4;
-		ink.strokeStyle = "#ac9060";
-		ink.beginPath();
-		ink.roundRect(7, 7, 191, 361, 4);
-		ink.stroke();
-		ink.textAlign = "center";
-		ink.fillStyle = "#f9e3b3";
-		ink.font = "italic 16px Georgia";
-		ink.fillText("Goeschel", 141, 87);
-		ink.font = "4px monospace";
-		ink.fillText("P A R E T O    /    8 0 : 2 0", 141, 98);
-		// The survival curve engraved above the name.
-		for (let i = 0; i < 7; i++) ink.fillRect(130 + i * 3.4, 68, 2.4, -14 * 0.58 ** i);
-		ink.font = "bold 6.5px monospace";
-		goeschelBins.forEach((label, i) => {
-			ink.fillText(label, 24 + 26 * i, 358);
-			for (let k = 0; k < 5; k++) ink.fillRect(14 + 26 * i + k * 4, 348, 0.4, k === 2 ? 2 : 1);
-		});
-		stages.forEach(({ x, y }, i) => {
-			ink.fillStyle = "#c6b290";
-			ink.font = "4px monospace";
-			ink.fillText(`0${i + 1}`, x + 19, y + 16);
-			ink.fillStyle = "#ffffff38";
-			for (let j = y + 42; j < 340; j += 5) ink.fillRect(x - 11, j, j % 25 === 0 ? 2.6 : 1.3, 0.3);
-			ink.shadowColor = "#000";
-			ink.shadowBlur = 8;
-			ink.fillStyle = "#0007";
-			for (let row = 0; row < 5; row++)
-				for (let col = 0; col <= row; col++) {
-					ink.beginPath();
-					ink.arc(x + 4 * col - 2 * row + 0.2, y + row * 5 + 0.4, 0.86, 0, 2 * Math.PI);
-					ink.fill();
-				}
-			ink.shadowBlur = 0;
-		});
-	});
-}
-
 // Fresnel rim and two broad, oblique reflections on the polished cover.
 export function cover() {
 	return new THREE.ShaderMaterial({
@@ -109,9 +60,9 @@ export function cover() {
  vec3 r=reflect(-v,normal);
  float f=pow(1.-clamp(dot(v,normal),0.,1.),3.);
  float s=r.x-.52*r.y;
- float strip=1.-smoothstep(.0,.19,abs(s+.58));
+ float strip=1.-smoothstep(.0,.19,abs(s+.47));
  float edge=1.-smoothstep(.0,.023,abs(s-.35));
- gl_FragColor=vec4(.78,.89,1.,.008+.65*f+.075*strip+.045*edge);
+ gl_FragColor=vec4(.78,.89,1.,.008+.65*f+.16*strip+.06*edge);
  }`,
 	});
 }
@@ -130,4 +81,28 @@ export function glow() {
 	);
 	halo.scale.setScalar(8);
 	return halo;
+}
+
+export function recesses(profile: string, pegs: { x: number; y: number }[]) {
+	return texture(820, 1500, (ctx) => {
+		ctx.scale(4, 4);
+		const wash = ctx.createLinearGradient(0, 0, 205, 375);
+		wash.addColorStop(0, "#fdfbf3");
+		wash.addColorStop(1, "#d2d5d8");
+		ctx.fillStyle = wash;
+		ctx.fillRect(0, 0, 205, 375);
+		ctx.shadowColor = "#221204b0";
+		ctx.shadowOffsetX = 2;
+		ctx.shadowOffsetY = 5;
+		ctx.shadowBlur = 9;
+		ctx.fillStyle = "#9e7949";
+		ctx.fill(new Path2D(profile), "evenodd");
+		ctx.fillStyle = "#353431";
+		ctx.shadowBlur = 4;
+		for (const { x, y } of pegs) {
+			ctx.beginPath();
+			ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+			ctx.fill();
+		}
+	});
 }

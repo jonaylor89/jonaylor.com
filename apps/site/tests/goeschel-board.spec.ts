@@ -182,8 +182,8 @@ test.describe("Interactive Goeschel Board", () => {
 		const board = page.locator(viewer);
 		await board.scrollIntoViewIfNeeded();
 		await board.getByText("Flip board").click();
-		await expect(board.getByRole("status")).toContainText("balls in bin ≥36");
-		await expect(board.locator("b")).toHaveCount(7);
+		await expect(board.getByRole("status")).toContainText("balls in bin ≥19.8");
+		await expect(board.locator("b")).toHaveCount(6);
 		await expect(board.getByText("Pause")).toBeHidden();
 	});
 
@@ -196,25 +196,30 @@ test.describe("Interactive Goeschel Board", () => {
 		const before = await bins.allTextContents();
 		await board.getByText("Follow a ball").click();
 		const timeline = board.getByRole("slider");
-		await expect(board.getByText("Stage 1 / 6")).toBeVisible();
+		await expect(board.getByText("Stage 1 / 5")).toBeVisible();
 		await timeline.press("End");
 		const last = before.findLastIndex((value) => Number(value) > 0);
 		await expect(board.locator("[data-step]")).toHaveText(`Bin ${goeschelBins[last]}`);
 		await expect(board.locator("[data-odds]")).toContainText(`1/${2 ** last}`);
 		await timeline.press("Home");
-		await expect(board.getByText("Stage 1 / 6")).toBeVisible();
+		await expect(board.getByText("Stage 1 / 5")).toBeVisible();
 		await board.getByText("Resume").click();
 		await expect.poll(async () => Number(await timeline.inputValue())).toBeGreaterThan(0);
 		await board.getByText("Full board").click();
 		await expect(bins).toHaveText(before);
 	});
 
-	test("keeps the staircase poster without WebGL", async ({ page }) => {
+	test("keeps the compact design without WebGL", async ({ page }) => {
 		await page.addInitScript(() => {
 			HTMLCanvasElement.prototype.getContext = () => null;
 		});
 		await page.goto("/goeschel-board");
-		await expect(page.locator("goeschel-viewer img")).toBeVisible();
+		const poster = page.locator("goeschel-viewer img");
+		await expect(poster).toBeVisible();
+		await expect(poster).toHaveAttribute("src", "/goeschel-board/compact.svg");
+		await expect
+			.poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth))
+			.toBeGreaterThan(0);
 		await expect(page.locator("goeschel-viewer canvas")).toBeHidden();
 	});
 });

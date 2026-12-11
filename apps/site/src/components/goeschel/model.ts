@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { goeschelBins } from "../../data/goeschel-board";
-import { floor, position, pour, stages, total } from "./pour";
-import { cover, dial, glow, studio } from "./studio";
+import { bolts, outline, pegCenters, plateGeometry, plateShape } from "./plate";
+import { position, pour, total } from "./pour";
+import { cover, glow, recesses, studio } from "./studio";
 
 export function model(canvas: HTMLCanvasElement) {
 	const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
@@ -38,13 +39,17 @@ export function model(canvas: HTMLCanvasElement) {
 		specular: 0xece7dc,
 		shininess: 40,
 	});
-	const brass = new THREE.MeshPhongMaterial({
-		color: 0xf0b352,
-		envMap,
-		reflectivity: 0.8,
-		specular: 0xffffff,
-		shininess: 36,
+	const insert = new THREE.MeshPhongMaterial({
+		color: 0xd59f56,
+		specular: 0x5a4932,
+		shininess: 45,
 	});
+	const pegMaterial = new THREE.MeshPhongMaterial({
+		color: 0x25272b,
+		specular: 0x80848a,
+		shininess: 32,
+	});
+	const face = plateShape();
 	const glass = cover();
 	function part(
 		geometry: THREE.BufferGeometry,
@@ -58,10 +63,10 @@ export function model(canvas: HTMLCanvasElement) {
 		board.add(mesh);
 		return mesh;
 	}
-	const plate = new RoundedBoxGeometry(205, 375, 3, 3, 1.5);
+	const plate = new RoundedBoxGeometry(205, 375, 2, 3, 0.8);
 	const rim = new THREE.EdgesGeometry(plate, 14);
-	for (const z of [-5, -2, 1, 4]) {
-		part(plate, z === -5 ? edge : glass, 102.5, 187.5, z);
+	for (const z of [-5, -3, 3]) {
+		part(plate, z === 3 ? glass : edge, 102.5, 187.5, z);
 		const lines = new THREE.LineSegments(
 			rim,
 			new THREE.LineBasicMaterial({
@@ -75,38 +80,21 @@ export function model(canvas: HTMLCanvasElement) {
 	}
 
 	part(
-		new THREE.PlaneGeometry(201, 371),
-		new THREE.MeshBasicMaterial({ map: dial() }),
+		new THREE.PlaneGeometry(205, 375),
+		new THREE.MeshBasicMaterial({ map: recesses(outline(face), pegCenters) }),
 		102.5,
 		187.5,
-		-3.4
+		-1.8
 	);
-
+	part(plateGeometry(face), insert, 102.5, 187.5, 0);
 	const cylinder = new THREE.CylinderGeometry(1, 1, 1, 24).rotateX(Math.PI / 2);
-	for (const x of [6, 199]) {
-		for (const y of [6, 187.5, 369]) {
-			part(cylinder, brass, x, y, 6).scale.set(3.3, 3.3, 1);
-			part(cylinder, steel, x, y, 7).scale.set(2.3, 2.3, 1.4);
-			part(new THREE.BoxGeometry(3, 0.6, 0.5), edge, x, y, 7.7).rotation.z = x + y;
-		}
+	const groove = new THREE.BoxGeometry(2.6, 0.5, 0.25);
+	for (const [x, y] of bolts) {
+		part(cylinder, edge, x, y, 4.25).scale.set(2.45, 2.45, 0.5);
+		part(cylinder, steel, x, y, 5).scale.set(1.8, 1.8, 1.1);
+		part(groove, pegMaterial, x, y, 5.5).rotation.z = x + y;
+		part(cylinder, steel, x, y, -6.5).scale.set(2, 2, 1);
 	}
-	const rail = new RoundedBoxGeometry(1, 1.2, 6, 1, 0.12);
-	const inlay = new THREE.BoxGeometry(1, 0.32, 0.2);
-	function wall(x: number, y: number, u: number, v: number) {
-		const bar = part(rail, edge, (x + u) / 2, (y + v) / 2, 0);
-		bar.scale.x = Math.hypot(u - x, v - y);
-		bar.rotation.z = Math.atan2(y - v, u - x);
-		const stripe = part(inlay, brass, (x + u) / 2, (y + v) / 2, 3.1);
-		stripe.scale.x = bar.scale.x;
-		stripe.rotation.z = bar.rotation.z;
-	}
-	wall(11, floor, 193, floor);
-	wall(11, 29, 11, floor);
-	wall(193, 14, 193, floor);
-	wall(11, 29, 22, 40);
-	wall(26, 40, 193, 31.65);
-	const red = new THREE.MeshPhongMaterial({ color: 0xf73420, emissive: 0x8c1403, shininess: 20 });
-	const knife = new THREE.ConeGeometry(2, 5, 12);
 	const pegs = new THREE.InstancedMesh(
 		new THREE.LatheGeometry(
 			[
@@ -118,34 +106,23 @@ export function model(canvas: HTMLCanvasElement) {
 			],
 			20
 		).rotateX(Math.PI / 2),
-		brass,
-		90
+		pegMaterial,
+		pegCenters.length
 	);
 	board.add(pegs);
-	let peg = 0;
-	for (const { x, y } of stages) {
-		for (let row = 0; row < 5; row++) {
-			for (let i = 0; i <= row; i++) {
-				pegs.setMatrixAt(
-					peg++,
-					new THREE.Matrix4()
-						.makeScale(0.76, 0.76, 6)
-						.setPosition(x + 4 * i - 2 * row - 102.5, 187.5 - y - 5 * row, 0)
-				);
-			}
-		}
-		part(knife, red, x, y + 28, 0);
-		wall(x, y + 27, x + 24, y + 36.6);
-		wall(x + 28, y + 36.6, x + 39, y + 30);
-		wall(x + 13, y + 32.2, x + 13, floor);
-	}
+	pegCenters.forEach(({ x, y }, index) => {
+		pegs.setMatrixAt(
+			index,
+			new THREE.Matrix4().makeScale(1.65, 1.65, 3.7).setPosition(x - 102.5, 187.5 - y, 0)
+		);
+	});
 
-	const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1.16, 12, 8), steel, total);
+	const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), steel, total);
 	beads.frustumCulled = false;
 	board.add(beads);
 	// Replay a real trajectory from this pour. Prefer a ball in the last bin.
 	const gold = part(
-		new THREE.SphereGeometry(1.18, 32, 24),
+		new THREE.SphereGeometry(1, 32, 24),
 		new THREE.MeshPhongMaterial({
 			color: 0xffb411,
 			emissive: 0xc15700,
@@ -202,7 +179,7 @@ export function model(canvas: HTMLCanvasElement) {
 			}
 			pivot.multiplyScalar(blend / 21);
 			zoom = 1 / (1 - blend * 0.86);
-			return Math.min(hero.bin, Math.floor(hero.segment / 8));
+			return hero.path[hero.segment].passed;
 		},
 		update(time: number) {
 			zoom = 1;
