@@ -132,6 +132,10 @@ test.describe("Goeschel Board blog post", () => {
 
 		await page.goto(postPath);
 		await expect(page.locator('a[href="/goeschel-board"]').first()).toBeVisible();
+		await expect(page.locator('a[href="/goeschel-board/paper.pdf"]').first()).toBeVisible();
+		const pdf = await page.request.get("/goeschel-board/paper.pdf");
+		expect(pdf.status()).toBe(200);
+		expect(pdf.headers()["content-type"]).toContain("application/pdf");
 	});
 });
 

@@ -35,7 +35,7 @@ export const goeschelBoard = {
 		/** TODO: weigh the packed box (for the shipping quote; not shown on the page). */
 		packedWeight: null as string | null,
 		balls: "About 700 steel balls, 2 mm",
-		materials: "Clear acrylic, black acrylic, M2 nuts, bolts and washers",
+		materials: "Clear acrylic, black acrylic, M3 nuts, bolts and washers",
 	},
 } as const;
 
