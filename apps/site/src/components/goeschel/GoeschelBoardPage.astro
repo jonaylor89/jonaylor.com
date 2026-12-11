@@ -66,7 +66,7 @@ const ogImage = ogPhoto ?? photoSlots.find((slot) => slot.image)?.image ?? fallb
 const absolute = (src: string) => new URL(src, Astro.site).toString();
 const productImages = photoSlots.flatMap((slot) => (slot.image ? [absolute(slot.image.src)] : []));
 const description =
-	"A clear acrylic Galton board that makes a Pareto distribution instead of a bell curve. Five Galton stages in a staircase, each split by a knife at its median, sort about 700 steel balls into the 80/20 rule.";
+	"A black and clear acrylic Galton board that makes a Pareto distribution instead of a bell curve. Five Galton stages in a staircase, each split by a knife at its median, sort about 700 steel balls into the 80/20 rule.";
 
 const productJsonLd = {
 	"@context": "https://schema.org",
@@ -123,7 +123,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
           A normal Galton board piles balls into a bell curve. This one stacks five small Galton stages
           in a staircase and cuts each one at its median, so half the balls stop at the first stage,
           a quarter at the next, an eighth after that. The pile they leave is a Pareto distribution.
-          It's clear acrylic, so you can see every peg and knife, and you reset it by flipping it over.
+          Two clear acrylic sheets form the cover and ball path. Behind them, two black sheets hold the pegs and form the back panel. Flip the board to reset it.
         </p>
 
         <p class="flex items-baseline gap-2 mb-1">

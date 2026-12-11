@@ -1,5 +1,12 @@
 ---
 import { goeschelBins } from "../../data/goeschel-board";
+
+const layers = [
+	["Clear", "Front cover"],
+	["Clear", "Ball path"],
+	["Black", "Peg holes"],
+	["Black", "Back panel"],
+];
 ---
 
 <goeschel-viewer class="not-prose">
@@ -7,8 +14,16 @@ import { goeschelBins } from "../../data/goeschel-board";
   <div hidden>
     <div class="stage">
     <canvas tabindex="0" role="img" aria-label="3D Goeschel Board. Drag or use the arrow keys to turn. Press Home to center."></canvas>
+    <button type="button" data-layers aria-expanded="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>
+      <span>See layers</span>
+    </button>
+    <div class="markers" aria-hidden="true" hidden>{layers.map((_,i)=><span>{i+1}</span>)}</div>
     <div class="hint">Drag to turn</div>
     </div>
+    <ol class="layers" aria-label="Acrylic layers from front to back" hidden>
+      {layers.map(([material,name],i)=><li><span>{i+1}</span><div>{name}<small>{material} acrylic</small></div></li>)}
+    </ol>
     <div class="replay" hidden>
       <div><span data-step></span><span data-odds></span></div>
       <input type="range" aria-label="Ball replay position" min="0" max="1000" value="0" />
@@ -55,6 +70,13 @@ import { goeschelBins } from "../../data/goeschel-board";
           const odds = this.querySelector<HTMLElement>("[data-odds]")!;
           const replay = this.querySelector<HTMLElement>(".replay")!;
           const results = this.querySelector<HTMLElement>(".bins")!;
+          const toggle = this.querySelector<HTMLButtonElement>("[data-layers]")!;
+          const layers = this.querySelector<HTMLElement>(".layers")!;
+          const markers = this.querySelector<HTMLElement>(".markers")!;
+          const numbers = markers.querySelectorAll<HTMLElement>("span");
+          const controls = this.querySelector<HTMLElement>(".controls")!;
+          let expanded = false;
+          let spread = 0;
           let yaw = -0.19;
           let intro = motion.matches ? 0 : 1;
           let pitch = 0.055;
@@ -66,12 +88,26 @@ import { goeschelBins } from "../../data/goeschel-board";
           let clip: ReturnType<typeof board.select> | undefined;
           let cursor = 0;
           let focus = 0;
-          const draw = () => board.draw(yaw - 0.65*intro**3, pitch + (clip ? 0 : Math.min(time,0)*Math.PI*2/0.9));
+          const draw = () => {
+            const amount = spread*spread*(3-2*spread);
+            board.draw(yaw - 0.65*intro**3 - amount*1.06,
+              pitch + amount*.065 + (clip ? 0 : Math.min(time,0)*Math.PI*2/0.9), amount, numbers);
+          };
           const frame = (now:number) => {
             queued = false;
             if (!this.visible || !this.isConnected) return;
             const dt = Math.min((now-last)/1000,0.08);
             last = now;
+            if (!layers.hidden) {
+              const target = expanded ? 1 : 0;
+              spread = motion.matches ? target : Math.max(0, Math.min(1, spread + (expanded ? dt : -dt)*1.45));
+              draw();
+              if (spread !== target) schedule();
+              if (spread > 0) return;
+              controls.hidden = false;
+              results.hidden = false;
+              layers.hidden = true;
+            }
             if (intro > 0) {
               intro = Math.max(0, intro - dt / 1.45);
               schedule();
@@ -107,6 +143,7 @@ import { goeschelBins } from "../../data/goeschel-board";
             draw();
             const complete = counts.reduce((a,b)=>a+b,0) === total;
             pause.hidden = complete;
+            toggle.disabled = time < 0;
             follow.disabled = resetting;
             if (complete) {
               if (!status.textContent) status.textContent = counts.map((n,i)=>n+" balls in bin "+goeschelBins[i]).join(", ");
@@ -117,8 +154,24 @@ import { goeschelBins } from "../../data/goeschel-board";
             queued = true;
           }
           this.renderFrame = schedule;
+          toggle.onclick = () => {
+            expanded = !expanded;
+            intro = 0;
+            pitch = .055;
+            yaw = -.19;
+            toggle.setAttribute("aria-expanded", String(expanded));
+            toggle.querySelector("span")!.textContent = expanded ? "Assemble" : "See layers";
+            markers.hidden = !expanded;
+            if (expanded) {
+              layers.hidden = false;
+              controls.hidden = true;
+              results.hidden = true;
+            }
+            schedule();
+          };
           function showReplay(active: boolean) {
             intro = 0;
+            toggle.hidden = active;
             replay.hidden = !active;
             results.hidden = active;
             follow.querySelector("span")!.textContent = active ? "Full board" : "Follow a ball";
@@ -147,6 +200,7 @@ import { goeschelBins } from "../../data/goeschel-board";
             if (clip) board.update(Math.max(time, 0));
             clip = undefined;
             resetting = true;
+            toggle.disabled = true;
             follow.disabled = true;
             time = motion.matches ? Infinity : -0.9;
             status.textContent = "";
@@ -171,7 +225,7 @@ import { goeschelBins } from "../../data/goeschel-board";
             if (canvas.hasPointerCapture(e.pointerId)) rotate(e.movementX*0.012,e.movementY*0.006);
           };
           canvas.onkeydown = e => {
-            if (e.key === "Home") rotate(-yaw,-pitch);
+            if (e.key === "Home") rotate((expanded ? -.19 : 0)-yaw,(expanded ? .055 : 0)-pitch);
             else if (e.key === "ArrowLeft") rotate(-0.15,0);
             else if (e.key === "ArrowRight") rotate(0.15,0);
             else if (e.key === "ArrowUp") rotate(0,-0.1);
@@ -214,12 +268,37 @@ import { goeschelBins } from "../../data/goeschel-board";
     overflow:hidden;
     background:radial-gradient(ellipse at 30% 54%, #c4ad87 0%, #66615e 33%, #333338 66%, #151519 95%);
   }
+  .stage:has([data-layers]:not([hidden])) {padding-top:2.2rem}
+  .markers {position:absolute;inset:2.2rem 0 0;pointer-events:none}
   .stage::before {
     content:"";position:absolute;inset:0;
     background:linear-gradient(174deg, transparent 77%, #18171955 77.2%, #141417 98%);
   }
+  [data-layers] {
+    position:absolute;top:.5rem;left:.65rem;
+    background:#14171ee8;
+    border:1px solid #ffffff3b;
+    padding:.5rem .7rem;
+    font-size:.8rem;
+  }
+  .layers {
+    display:grid;grid-template-columns:1fr 1fr;gap:.8rem;
+    list-style:none;margin:0;padding:1rem;
+    font:600 .92rem/1.35 var(--font-figtree),sans-serif;
+  }
+  .layers li {display:flex;align-items:center;gap:.6rem}
+  .layers small {display:block;color:#bfc8d2;font-weight:400}
+  .markers span,.layers span {
+    display:grid;place-items:center;
+    width:1.55rem;height:1.55rem;border-radius:50%;
+    background:#daeffb;color:#11151b;border:1px solid #c4d9e7;
+    font:600 .78rem var(--font-mono);
+  }
+  .markers span {position:absolute;transform:translate(-50%,12%);pointer-events:none}
+  .markers span:nth-child(n+3),.layers li:nth-child(n+3) span {background:#121417;color:white}
+  .stage:has([data-layers]:not([hidden])) .hint {top:1.05rem;bottom:auto}
   .hint {position:absolute;bottom:.25rem;right:.9rem;font-size:.68rem;color:white;text-shadow:0 1px 3px black;pointer-events:none}
-  img {width:100%; margin:0; object-fit:contain; height:calc(clamp(365px, 65svh, 600px) + 116px)}
+  img {width:100%; margin:0; object-fit:contain; height:calc(clamp(365px, 65svh, 600px) + 154px)}
   canvas {
     width:100%;
     height:clamp(365px, 65svh, 600px);
@@ -245,9 +324,9 @@ import { goeschelBins } from "../../data/goeschel-board";
     font:600 .9rem/1.3 var(--font-figtree),sans-serif;
     white-space:nowrap;
   }
-  button:first-child {background:#ffe1a4;color:#201804;flex:1}
-  button:last-child {flex:1}
-  button:last-child::before {content:"";width:.6rem;height:.6rem;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#ffc75e 42%,#985011);box-shadow:0 0 8px #ffbe4455}
+  .controls button:first-child {background:#ffe1a4;color:#201804;flex:1}
+  .controls button:last-child {flex:1}
+  .controls button:last-child::before {content:"";width:.6rem;height:.6rem;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#ffc75e 42%,#985011);box-shadow:0 0 8px #ffbe4455}
   button:enabled:hover {filter:brightness(1.18)}
   @media(max-width:400px) {
     .controls {gap:.3rem;padding:.65rem .4rem}

@@ -2,9 +2,22 @@ import * as THREE from "three";
 import { floor, rows, stages } from "./pour";
 
 // Traced in millimetres from the compact drawing, with y down from the top edge.
-export function plateShape() {
+function blank() {
 	const face = new THREE.Shape();
 	face.moveTo(0, 0).lineTo(205, 0).lineTo(205, 375).lineTo(0, 375).closePath();
+	return face;
+}
+
+export function pegSheet() {
+	const sheet = blank();
+	for (const { x, y } of pegCenters) {
+		sheet.holes.push(new THREE.Path().absarc(x, y, 1.85, 0, Math.PI * 2, false));
+	}
+	return sheet;
+}
+
+export function plateShape() {
+	const face = blank();
 	const track = new THREE.Path();
 	track
 		.moveTo(8, 11)
@@ -44,39 +57,18 @@ export function plateShape() {
 	}
 	track.lineTo(12, 61).quadraticCurveTo(8, 58, 8, 54).closePath();
 	face.holes.push(track);
-	for (const y of [70, 110]) {
-		const slot = new THREE.Path();
-		slot
-			.moveTo(98, y)
-			.lineTo(124.5, y)
-			.lineTo(127, y + 14)
-			.lineTo(136, y + 12.5)
-			.lineTo(134, y)
-			.lineTo(178, y)
-			.lineTo(178, y + 26)
-			.lineTo(98, y + 26)
-			.closePath();
-		face.holes.push(slot);
-	}
-	const oval = new THREE.Path();
-	oval
-		.moveTo(148, 178)
-		.lineTo(167, 178)
-		.absarc(167, 186, 8, -Math.PI / 2, Math.PI / 2, false);
-	oval.lineTo(148, 194).absarc(148, 186, 8, Math.PI / 2, 1.5 * Math.PI, false);
-	face.holes.push(oval);
 	return face;
 }
 
-export function plateGeometry(face: THREE.Shape) {
+export function plateGeometry(face: THREE.Shape, thickness: number) {
 	return new THREE.ExtrudeGeometry(face, {
-		depth: 3,
+		depth: thickness - 0.48,
 		bevelSegments: 3,
 		bevelThickness: 0.24,
 		bevelSize: 0.18,
 		curveSegments: 10,
 	})
-		.translate(-102.5, -187.5, -1.5)
+		.translate(-102.5, -187.5, 0.24 - thickness / 2)
 		.rotateX(Math.PI);
 }
 
@@ -92,7 +84,7 @@ export const bolts = [
 	[130, 219],
 ];
 
-// Share the machined profile between the render, contact shadows and SVG fallback.
+// Share the machined profile between the render and SVG fallback.
 export function outline(face: THREE.Shape) {
 	return [face, ...face.holes]
 		.map(

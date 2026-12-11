@@ -40,9 +40,10 @@ export function studio() {
 }
 
 // Fresnel rim and two broad, oblique reflections on the polished cover.
-export function cover() {
+export function clearAcrylic(tint: number) {
 	return new THREE.ShaderMaterial({
 		transparent: true,
+		uniforms: { tint: { value: tint } },
 		depthWrite: false,
 		vertexShader: `
  varying vec3 eye, n;
@@ -53,6 +54,7 @@ export function cover() {
  gl_Position=projectionMatrix*p;
  }`,
 		fragmentShader: `
+ uniform float tint;
  varying vec3 eye,n;
  void main(){
  vec3 v=normalize(eye);
@@ -62,7 +64,7 @@ export function cover() {
  float s=r.x-.52*r.y;
  float strip=1.-smoothstep(.0,.19,abs(s+.47));
  float edge=1.-smoothstep(.0,.023,abs(s-.35));
- gl_FragColor=vec4(.78,.89,1.,.008+.65*f+.16*strip+.06*edge);
+ gl_FragColor=vec4(.72,.89,1.,tint+.66*f+.13*strip+.06*edge);
  }`,
 	});
 }
@@ -81,28 +83,4 @@ export function glow() {
 	);
 	halo.scale.setScalar(8);
 	return halo;
-}
-
-export function recesses(profile: string, pegs: { x: number; y: number }[]) {
-	return texture(820, 1500, (ctx) => {
-		ctx.scale(4, 4);
-		const wash = ctx.createLinearGradient(0, 0, 205, 375);
-		wash.addColorStop(0, "#fdfbf3");
-		wash.addColorStop(1, "#d2d5d8");
-		ctx.fillStyle = wash;
-		ctx.fillRect(0, 0, 205, 375);
-		ctx.shadowColor = "#221204b0";
-		ctx.shadowOffsetX = 2;
-		ctx.shadowOffsetY = 5;
-		ctx.shadowBlur = 9;
-		ctx.fillStyle = "#9e7949";
-		ctx.fill(new Path2D(profile), "evenodd");
-		ctx.fillStyle = "#353431";
-		ctx.shadowBlur = 4;
-		for (const { x, y } of pegs) {
-			ctx.beginPath();
-			ctx.arc(x, y, 1.6, 0, Math.PI * 2);
-			ctx.fill();
-		}
-	});
 }

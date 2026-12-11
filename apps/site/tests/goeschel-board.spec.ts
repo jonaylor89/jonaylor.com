@@ -209,6 +209,29 @@ test.describe("Interactive Goeschel Board", () => {
 		await expect(bins).toHaveText(before);
 	});
 
+	test("separates the four sheets and reassembles the same pour", async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/goeschel-board");
+		const board = page.locator(viewer);
+		await expect(board.getByRole("status")).toContainText("balls in bin");
+		const counts = await board.locator("b").allTextContents();
+		await board.getByRole("button", { name: "See layers" }).click();
+		const legend = board.getByRole("list", { name: "Acrylic layers from front to back" });
+		await expect(legend.getByRole("listitem")).toHaveText([
+			"1Front coverClear acrylic",
+			"2Ball pathClear acrylic",
+			"3Peg holesBlack acrylic",
+			"4Back panelBlack acrylic",
+		]);
+		await expect(board.getByText("Flip board")).toBeHidden();
+		await board.locator("canvas").press("ArrowLeft");
+		await board.getByRole("button", { name: "Assemble" }).click();
+		await expect(legend).toBeHidden();
+		await expect(board.locator("b")).toHaveText(counts);
+		await expect(board.getByText("Flip board")).toBeVisible();
+	});
+
 	test("keeps the compact design without WebGL", async ({ page }) => {
 		await page.addInitScript(() => {
 			HTMLCanvasElement.prototype.getContext = () => null;
