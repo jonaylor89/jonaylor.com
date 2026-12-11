@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { goeschelBins } from "../../data/goeschel-board";
-import { bolts, pegCenters, pegSheet, plateGeometry, plateShape } from "./plate";
-import { floor, position, pour, total } from "./pour";
-import { clearAcrylic, glow, landingLight, studio } from "./studio";
+import { bolts, outline, pegCenters, pegSheet, plateGeometry, plateShape } from "./plate";
+import { position, pour, total } from "./pour";
+import { clearAcrylic, contactShadows, floorShadow, studio } from "./studio";
 
 export function model(canvas: HTMLCanvasElement) {
 	const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
@@ -13,18 +13,19 @@ export function model(canvas: HTMLCanvasElement) {
 	const camera = new THREE.PerspectiveCamera(25, 1, 1, 2000);
 	camera.position.z = 935;
 	const board = new THREE.Group();
-	scene.add(board, new THREE.HemisphereLight(0xe0f5ff, 0x627490, 1.4));
+	const shadow = floorShadow();
+	scene.add(board, shadow, new THREE.HemisphereLight(0xfffdf7, 0xaba49d, 1.15));
 	function light(x: number, y: number, color: number) {
 		const lamp = new THREE.DirectionalLight(color, 2.3);
 		lamp.position.set(x, y, 4);
 		scene.add(lamp);
 	}
 	light(-4, 6, 0xffffff);
-	light(5, -2, 0xb6ddff);
+	light(5, -2, 0xe1e5ed);
 
 	const envMap = studio();
 	const steel = new THREE.MeshPhongMaterial({
-		color: 0x8891a1,
+		color: 0xa9a8a5,
 		envMap,
 		combine: THREE.MixOperation,
 		reflectivity: 0.84,
@@ -32,15 +33,22 @@ export function model(canvas: HTMLCanvasElement) {
 		shininess: 54,
 	});
 	const edge = new THREE.MeshPhongMaterial({
-		color: 0x455d74,
+		color: 0x747576,
 		envMap,
 		combine: THREE.MixOperation,
 		reflectivity: 0.52,
-		specular: 0xe1f6ff,
+		specular: 0xfffdf6,
 		shininess: 40,
 	});
-	const black = new THREE.MeshPhongMaterial({ color: 0x0e0e11, specular: 0x32373e, shininess: 55 });
-	const pegMaterial = new THREE.MeshPhongMaterial({ color: 0x7eacc6, specular: 0xe9fbff });
+	const black = new THREE.MeshPhongMaterial({ color: 0x101012, specular: 0x272727, shininess: 55 });
+	const pegMaterial = new THREE.MeshPhongMaterial({
+		color: 0x888888,
+		specular: 0xffffff,
+		envMap,
+		combine: THREE.MixOperation,
+		reflectivity: 0.55,
+		shininess: 36,
+	});
 	const hardware = new THREE.Group();
 	board.add(hardware);
 	function part(
@@ -58,11 +66,25 @@ export function model(canvas: HTMLCanvasElement) {
 	// Sheet thicknesses are illustrative. The cutout is centered on the ball plane.
 	const plain = new RoundedBoxGeometry(205, 375, 2, 2, 0.45);
 	const softbox = new THREE.Vector2();
+	const path = plateShape();
+	const occlusion = part(
+		new THREE.PlaneGeometry(205, 375),
+		new THREE.MeshBasicMaterial({
+			map: contactShadows(outline(path), pegCenters),
+			transparent: true,
+			depthWrite: false,
+			opacity: 0.78,
+		}),
+		102.5,
+		187.5,
+		-1.45
+	);
+	occlusion.renderOrder = -1;
 	const sheets = [
 		part(plain, black, 102.5, 187.5, -4.5),
 		part(plateGeometry(pegSheet(), 2), black, 102.5, 187.5, -2.5),
-		part(plateGeometry(plateShape(), 3), clearAcrylic(0.1, softbox), 102.5, 187.5, 0),
-		part(plain, clearAcrylic(0.018, softbox), 102.5, 187.5, 2.5),
+		part(plateGeometry(path, 3), clearAcrylic(0.052, softbox), 102.5, 187.5, 0),
+		part(plain, clearAcrylic(0.004, softbox), 102.5, 187.5, 2.5),
 	];
 	board.add(...sheets);
 	const depths = sheets.map((sheet) => sheet.position.z);
@@ -70,31 +92,46 @@ export function model(canvas: HTMLCanvasElement) {
 		const lines = new THREE.LineSegments(
 			new THREE.EdgesGeometry(sheet.geometry, 16),
 			new THREE.LineBasicMaterial({
-				color: i < 2 ? 0x78b6d6 : 0x8ce3ff,
+				color: i < 2 ? 0xacaeab : 0xe0e4de,
 				transparent: true,
-				opacity: i < 2 ? 0.44 : 0.43,
+				opacity: i < 2 ? 0.24 : 0.26,
 			})
 		);
 		sheet.add(lines);
 	});
 	const cylinder = new THREE.CylinderGeometry(1, 1, 1, 24).rotateX(Math.PI / 2);
-	const groove = new THREE.BoxGeometry(2.6, 0.5, 0.25);
+	const groove = new THREE.BoxGeometry(2.75, 0.42, 0.12);
+	const head = new THREE.LatheGeometry(
+		[
+			new THREE.Vector2(0, -0.55),
+			new THREE.Vector2(1.85, -0.55),
+			new THREE.Vector2(1.85, 0.1),
+			new THREE.Vector2(1.55, 0.48),
+			new THREE.Vector2(1.25, 0.56),
+			new THREE.Vector2(0, 0.56),
+		],
+		32
+	).rotateX(Math.PI / 2);
+	const nut = new THREE.CylinderGeometry(2.3, 2.3, 1.4, 6).rotateX(Math.PI / 2);
 	for (const [x, y] of bolts) {
 		part(cylinder, edge, x, y, 3.75).scale.set(2.45, 2.45, 0.5);
-		part(cylinder, steel, x, y, 4.5).scale.set(1.8, 1.8, 1.1);
-		part(groove, pegMaterial, x, y, 5).rotation.z = x + y;
-		part(cylinder, steel, x, y, -6).scale.set(2, 2, 1);
+		part(head, steel, x, y, 4.55);
+		part(groove, black, x, y, 5.13).rotation.z = x + y;
+		part(nut, edge, x, y, -6.2).rotation.z = x + y;
 	}
 	const pegs = new THREE.InstancedMesh(
 		new THREE.LatheGeometry(
 			[
 				new THREE.Vector2(0, -0.5),
 				new THREE.Vector2(1, -0.5),
-				new THREE.Vector2(1, 0.44),
-				new THREE.Vector2(0.84, 0.5),
+				new THREE.Vector2(1, 0.435),
+				new THREE.Vector2(0.92, 0.482),
+				new THREE.Vector2(0.79, 0.497),
+				new THREE.Vector2(0.74, 0.494),
+				new THREE.Vector2(0.68, 0.5),
 				new THREE.Vector2(0, 0.5),
 			],
-			20
+			36
 		).rotateX(Math.PI / 2),
 		pegMaterial,
 		pegCenters.length
@@ -110,24 +147,14 @@ export function model(canvas: HTMLCanvasElement) {
 	const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), steel, total);
 	beads.frustumCulled = false;
 	hardware.add(beads);
-	const pool = landingLight();
-	const lights = goeschelBins.map((_, i) => {
-		const material = new THREE.MeshBasicMaterial({
-			map: pool,
-			blending: THREE.AdditiveBlending,
-			transparent: true,
-			depthWrite: false,
-		});
-		const mesh = part(new THREE.PlaneGeometry(28, 23), material, 29.5 + 30 * i, floor, 1.1);
-		return { mesh, material };
-	});
-	const landed = goeschelBins.map(() => -Infinity);
 	// Replay a real trajectory from this pour. Prefer a ball in the last bin.
 	const gold = part(
 		new THREE.SphereGeometry(1, 32, 24),
 		new THREE.MeshPhongMaterial({
-			color: 0xffb411,
-			emissive: 0xc15700,
+			color: 0xffb932,
+			envMap,
+			reflectivity: 0.65,
+			emissive: 0x501800,
 			shininess: 18,
 			specular: 0xffffff,
 		}),
@@ -135,10 +162,10 @@ export function model(canvas: HTMLCanvasElement) {
 		0,
 		0
 	);
-	gold.add(glow());
+
 	const trail = new THREE.InstancedMesh(
 		new THREE.SphereGeometry(1, 8, 6),
-		new THREE.MeshBasicMaterial({ color: 0xffc342 }),
+		new THREE.MeshBasicMaterial({ color: 0xedbc5e, transparent: true, opacity: 0.69 }),
 		48
 	);
 	trail.frustumCulled = false;
@@ -150,9 +177,6 @@ export function model(canvas: HTMLCanvasElement) {
 	let zoom = 1;
 	const counts = goeschelBins.map(() => 0);
 	return {
-		isFading(time: number) {
-			return time - Math.max(...landed) < 0.36;
-		},
 		lightAt(x: number, y: number) {
 			softbox.set(x * 0.16, y * 0.09);
 		},
@@ -169,7 +193,7 @@ export function model(canvas: HTMLCanvasElement) {
 			const elapsed = hero.path[0].time + t;
 			const { x, y } = position(hero, elapsed);
 			beads.visible = false;
-			for (const { mesh } of lights) mesh.visible = false;
+
 			gold.visible = trail.visible = true;
 			gold.position.set(x - 102.5, 187.5 - y, 0);
 			const sample = { ...hero };
@@ -196,20 +220,14 @@ export function model(canvas: HTMLCanvasElement) {
 			gold.visible = trail.visible = false;
 			beads.visible = true;
 			counts.fill(0);
-			landed.fill(-Infinity);
+
 			for (const ball of balls) {
 				const { x, y } = position(ball, time);
 				beads.setMatrixAt(ball.id, matrix.makeTranslation(x - 102.5, 187.5 - y, 0));
 				if (ball.segment === ball.path.length - 1) {
 					counts[ball.bin]++;
-					landed[ball.bin] = Math.max(landed[ball.bin], ball.path[ball.segment].time);
 				}
 			}
-			lights.forEach(({ mesh, material }, i) => {
-				mesh.visible = counts[i] > 0;
-				mesh.position.y = 187.5 - floor + Math.ceil(counts[i] / 12) * 1.85;
-				material.opacity = 0.11 + 0.53 * Math.max(0, 1 - (time - landed[i]) / 0.36) ** 2;
-			});
 			beads.instanceMatrix.needsUpdate = true;
 			return counts;
 		},
@@ -230,6 +248,12 @@ export function model(canvas: HTMLCanvasElement) {
 			});
 			const distance = Math.max(1300, 1060 / camera.aspect);
 			camera.position.z = THREE.MathUtils.lerp(935 / zoom, distance, spread);
+			shadow.visible = zoom === 1 && spread < 1;
+			shadow.position
+				.set(0, -188, -187.5 * Math.sin(pitch) * Math.sign(Math.cos(pitch)))
+				.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+			shadow.rotation.set(-Math.PI / 2, yaw, 0, "YXZ");
+			shadow.material.opacity = (1 - spread) * Math.abs(Math.cos(pitch)) ** 14;
 			renderer.render(scene, camera);
 			if (spread > 0) {
 				markers.forEach((marker, i) => {
