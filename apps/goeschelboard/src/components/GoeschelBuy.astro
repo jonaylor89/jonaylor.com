@@ -1,6 +1,7 @@
 ---
-import { formatUsd, type GoeschelStatus, goeschelBoard } from "../../data/goeschel-board";
-import NewsletterSignup from "../NewsletterSignup.astro";
+import DownloadForm from "@jonaylor/download-gate";
+import { formatUsd, type GoeschelStatus, goeschelBoard } from "../data/goeschel-board";
+import NewsletterSignup from "./NewsletterSignup.astro";
 
 interface Props {
 	status: GoeschelStatus;
@@ -14,7 +15,18 @@ const price = formatUsd(goeschelBoard.priceUsd);
 const label = status === "preorder" ? `Preorder · ${price}` : `Buy · ${price}`;
 ---
 
-{status === "sold-out" ? (
+{status === "free-download" ? (
+  <div class="gb-download" data-goeschel-download data-placement={placement}>
+    <DownloadForm
+      app={goeschelBoard.download.app}
+      href={goeschelBoard.download.href}
+      buttonClass="inline-flex items-center justify-center min-h-12 w-full sm:w-auto bg-accent-bg text-accent-text px-6 rounded-md font-medium hover:opacity-80 transition-opacity"
+    >
+      Download the files
+    </DownloadForm>
+    <p class="text-sm text-text-muted mt-2">Free. Enter your email and the download starts right away.</p>
+  </div>
+) : status === "sold-out" ? (
   <div data-goeschel-soldout data-placement={placement}>
     <p class="text-sm font-semibold mb-3">This batch is sold out.</p>
     <NewsletterSignup
@@ -42,3 +54,11 @@ const label = status === "preorder" ? `Preorder · ${price}` : `Buy · ${price}`
     <span class="gb-todo">TODO: Payment Link</span>
   </span>
 )}
+
+<style>
+  .gb-download {
+    --download-form-height: 48px;
+    --download-form-radius: 0.375rem;
+    --download-form-border: 1px solid var(--color-border-strong, currentColor);
+  }
+</style>

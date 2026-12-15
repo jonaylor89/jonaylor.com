@@ -1,14 +1,13 @@
 ---
 title: "I Built a Galton Board for the 80/20 Rule"
-date: "2026-12-17"
+date: "2026-12-15"
 subtitle: "bell curves add / power laws survive / a knife edge at the median"
 tags: [fat-tails, pareto, probability, galton-board, manim, woodworking, making]
-coverImage: "../../assets/images/covers/i-built-a-galton-board-for-the-80-20-rule.jpg"
-coverImageAlt: "The wooden Goeschel board in the garage: six Galton stages in a staircase, balls piled in the first bin"
-draft: false
+coverImage: "../../assets/images/posts/goeschel-board-image-6.jpg"
+coverImageAlt: "The acrylic Goeschel Board standing on a desk: five Galton stages in a staircase, steel balls piled in the first bins"
 ---
 
-import GoeschelViewer from "../../components/goeschel/GoeschelViewer.astro";
+import GoeschelViewer from "@jonaylor/goeschel";
 
 I recently learned that the thing with the pegs and the little balls that falls into a bell curve is called a quincunx or [Galton board](https://en.wikipedia.org/wiki/Galton_board). I'd seen one a hundred times (usually in a gif with too many likes), but never knew it had a name. Around the same time I'd been reading a lot of [Taleb](https://www.amazon.com/Incerto-Deluxe-Randomness-Procrustes-Antifragile/dp/198481981X) and writing about fat tails, both for [trading bot backtests](/blog/algo-backtests-are-lying-to-you) and for [mass surveillance](/blog/flock-cameras-and-the-convexity-of-mass-surveillance), so naturally the first thing I thought when I saw a Galton board was: ok, but can you make one for the _other_ distribution?
 
@@ -16,7 +15,7 @@ The bell curve is the one everyone learns, but a lot of the stuff I actually car
 
 So I designed one, animated it, built a big wooden one, and then a small acrylic one. Since Goeschel is my family name, I'm calling it a **Goeschel board**. There's a video that walks through all of it, and this post is the companion with the math and numbers that didn't fit.
 
-{/* TODO: <YouTube id="VIDEO_ID" title="The Goeschel Board" /> */}
+<YouTube id="NZP_k-Q90Nw" title="I Built a Machine to Explain the 80/20 Rule" />
 
 ## The Boring One
 
@@ -123,11 +122,9 @@ I meant to count the wooden board too, but it has a flaw that keeps me from gett
 
 ## Minifying
 
-The wooden one is big and does not fit on a desk, so I also made a small one out of clear and black acrylic. I cut the ball path into clear acrylic and the peg holes into black acrylic, then sandwiched them between a clear cover and a black back panel. The compact version below has five stages instead of six, with four rows of pegs in each. The labels still grow by a factor of 1.82, so the last bin now starts at 19.8. The board holds about 700 balls and resets with a flip. I wrote up the formal analysis, experimental characterization, and simulation comparison in [Generating Power-Law Distributions Using Quincunxes (PDF)](/goeschel-board/paper.pdf). I'm making a small batch, so if you want one, [it's here](/goeschel-board).
+The wooden one is big and does not fit on a desk, so I also made a small one out of clear and black acrylic. I cut the ball path into clear acrylic and the peg holes into black acrylic, then sandwiched them between a clear cover and a black back panel. The compact version below has five stages instead of six, with four rows of pegs in each. The labels still grow by a factor of 1.82, so the last bin now starts at 19.8. The board holds about 700 balls and resets with a flip. I wrote up the formal analysis, experimental characterization, and simulation comparison in [Generating Power-Law Distributions Using Quincunxes (PDF)](/goeschel-board/paper.pdf). If you want to build one, [the laser-cut files and a build guide are free](https://goeschelboard.jonaylor.com).
 
 <GoeschelViewer />
-
-![The acrylic Goeschel board on a desk](../../assets/images/posts/goeschel-board-image-6.jpg)
 
 ### 853 Real Balls
 
@@ -156,6 +153,6 @@ TODO: honest reaction, close or not.
 
 The thing I keep coming back to is that the difference between these two shapes isn't really about pegs at all. When many small effects **add up**, you get a bell curve. When things have to **survive** round after round, with the same odds each time, and the payoff grows each round, you get a power law. Heights add up. Wealth, followers and companies mostly survive and compound. And one board shows both: a bell curve hiding inside every stage, and a Pareto curve across them.
 
-* TODO: YouTube video link
+* [I Built a Machine to Explain the 80/20 Rule (video)](https://youtu.be/NZP_k-Q90Nw)
 * [Generating Power-Law Distributions Using Quincunxes (PDF)](/goeschel-board/paper.pdf)
-* [Get a Goeschel board](/goeschel-board)
+* [Build your own Goeschel Board (free laser-cut files)](https://goeschelboard.jonaylor.com)

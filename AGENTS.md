@@ -5,7 +5,7 @@
 ## Linting & Formatting
 - This monorepo uses **Biome** (not ESLint) for ultra-fast linting and formatting.
 - Before committing: run `pnpm lint` to check for issues, `pnpm lint:fix` to auto-fix, and `pnpm format` to format code.
-- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, `apps/weiterleitung-inbound`, and `packages/download-gate`.
+- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/goeschelboard`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, `apps/weiterleitung-inbound`, `packages/download-gate`, and `packages/goeschel`.
 - Other workspace apps (`bryansbirthday`, `fuego`, `paperclock`, `parlo`, `pngdb`, `pokemon-yellow`, `saintjohn`) are excluded from root Biome checks.
 
 ## Main site (apps/site)
@@ -14,6 +14,11 @@
   1. `pnpm --filter site lint` - Check for linting issues
   2. `pnpm --filter site build` - Ensure build passes
   3. `pnpm --filter site test` - Run Playwright tests
+
+## Goeschel Board (apps/goeschelboard, packages/goeschel)
+- Astro storefront at goeschelboard.jonaylor.com (Worker `goeschelboard`, deployed by Workers Builds from `main`). Config in `src/data/goeschel-board.ts`; `status: "free-download"` gives away `public/goeschel-board-files.zip` for an email (hub app slug `goeschel-board`).
+- `packages/goeschel` is the 3D viewer shared with the blog post on jonaylor.com. The paper PDF stays at `jonaylor.com/goeschel-board/paper.pdf`.
+- QA: `pnpm --filter goeschelboard-site lint`, `build`, then `test`.
 
 ## Redirects worker (apps/redirects)
 - Cloudflare Worker serving domain redirects, release download links, and Obtainium configs.

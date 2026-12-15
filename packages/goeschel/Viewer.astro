@@ -1,5 +1,11 @@
 ---
-import { goeschelBins } from "../../data/goeschel-board";
+import { goeschelBins } from "./bins";
+
+interface Props {
+	/** Where the app serves compactSvg(), the drawing shown when WebGL isn't available. */
+	fallbackSrc?: string;
+}
+const { fallbackSrc = "/goeschel-board/compact.svg" } = Astro.props;
 
 const layers = [
 	["Clear", "Front cover"],
@@ -10,7 +16,7 @@ const layers = [
 ---
 
 <goeschel-viewer class="not-prose">
-  <img src="/goeschel-board/compact.svg" alt="Compact Goeschel Board with a sloped hopper, five stages of ten pegs each and six bins" />
+  <img src={fallbackSrc} alt="Compact Goeschel Board with a sloped hopper, five stages of ten pegs each and six bins" />
   <div hidden>
     <div class="stage">
     <canvas tabindex="0" role="img" aria-label="3D Goeschel Board. Drag or use the arrow keys to turn. Press Home to center."></canvas>
@@ -44,7 +50,7 @@ const layers = [
 </goeschel-viewer>
 
 <script>
-  import { goeschelBins } from "../../data/goeschel-board";
+  import { goeschelBins } from "./bins";
   import { stages,total } from "./pour";
 
   class GoeschelViewer extends HTMLElement {

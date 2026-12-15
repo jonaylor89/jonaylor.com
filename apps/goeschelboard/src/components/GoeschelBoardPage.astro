@@ -1,8 +1,8 @@
 ---
 import { Image } from "astro:assets";
-import { getEntry } from "astro:content";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import GoeschelViewer from "@jonaylor/goeschel";
 import type { ImageMetadata } from "astro";
 import {
 	formatUsd,
@@ -11,12 +11,9 @@ import {
 	goeschelBoard,
 	goeschelShares,
 	schemaAvailability,
-} from "../../data/goeschel-board";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Footer from "../Footer.astro";
-import Navigation from "../Navigation.astro";
+} from "../data/goeschel-board";
+import Layout from "../layouts/Layout.astro";
 import GoeschelBuy from "./GoeschelBuy.astro";
-import GoeschelViewer from "./GoeschelViewer.astro";
 
 interface Props {
 	status?: GoeschelStatus;
@@ -33,11 +30,11 @@ const {
 const board = goeschelBoard;
 const price = formatUsd(board.priceUsd);
 const shipping = board.shippingUsd === null ? null : formatUsd(board.shippingUsd);
-const canonical = new URL("/goeschel-board", Astro.site).toString();
+const canonical = new URL("/", Astro.site).toString();
 
-// Product photos: drop files into src/assets/images/goeschel-board/ with these names.
+// Product photos: drop files into src/assets/images/ with these names.
 const photoFiles = import.meta.glob<{ default: ImageMetadata }>(
-	"../../assets/images/goeschel-board/*.{jpg,jpeg,png,webp}",
+	"../assets/images/*.{jpg,jpeg,png,webp}",
 	{ eager: true }
 );
 function photo(name: string): ImageMetadata | undefined {
@@ -54,19 +51,19 @@ const photoSlots = [
 const ogPhoto = photo("og");
 
 // The flip loop lives in public/ so it can stream; show it once the file exists.
-const flipLoopReady = existsSync(join(process.cwd(), "public/goeschel-board/flip-loop.mp4"));
-const flipLoopHasWebm = existsSync(join(process.cwd(), "public/goeschel-board/flip-loop.webm"));
-const flipLoopPoster = existsSync(join(process.cwd(), "public/goeschel-board/flip-loop-poster.jpg"))
-	? "/goeschel-board/flip-loop-poster.jpg"
-	: "/goeschel-board/staircase-poster.jpg";
+const flipLoopReady = existsSync(join(process.cwd(), "public/flip-loop.mp4"));
+const flipLoopHasWebm = existsSync(join(process.cwd(), "public/flip-loop.webm"));
+const flipLoopPoster = existsSync(join(process.cwd(), "public/flip-loop-poster.jpg"))
+	? "/flip-loop-poster.jpg"
+	: "/staircase-poster.jpg";
 
-const fallbackImage = "/goeschel-board/staircase-poster.jpg";
+const fallbackImage = "/staircase-poster.jpg";
 const ogImage = ogPhoto ?? photoSlots.find((slot) => slot.image)?.image ?? fallbackImage;
 
 const absolute = (src: string) => new URL(src, Astro.site).toString();
 const productImages = photoSlots.flatMap((slot) => (slot.image ? [absolute(slot.image.src)] : []));
 const description =
-	"A black and clear acrylic Galton board that makes a Pareto distribution instead of a bell curve. Five Galton stages in a staircase, each split by a knife at its median, sort about 700 steel balls into the 80/20 rule.";
+	"A black and clear acrylic Galton board that makes a Pareto distribution instead of a bell curve. Five Galton stages in a staircase, each split by a knife at its median, sort about 850 steel balls into the 80/20 rule.";
 
 const productJsonLd = {
 	"@context": "https://schema.org",
@@ -78,7 +75,7 @@ const productJsonLd = {
 	offers: {
 		"@type": "Offer",
 		url: canonical,
-		price: board.priceUsd.toFixed(2),
+		price: status === "free-download" ? "0.00" : board.priceUsd.toFixed(2),
 		priceCurrency: "USD",
 		availability: schemaAvailability[status],
 	},
@@ -91,18 +88,23 @@ const statusLine =
 			? `Preorder · batch of ${board.batchSize}, made to order`
 			: `Batch of ${board.batchSize}, made to order`;
 
+const free = status === "free-download";
+const downloadContents = [
+	"DXF files for all four layers: front window, middle (the ball path), peg plate and back cover",
+	"A pin-fit test strip with holes from 2.85 to 3.15 mm, to check your pins before you build",
+	...(board.download.includesInstructions ? ["Step-by-step build instructions (PDF)"] : []),
+];
+
 const youtubeId = board.youtubeId;
 const youtubeUrl = youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null;
 
-// Companion blog post. Linked only once it's published, using the blog's own draft rule.
-const writeup = await getEntry("posts", "i-built-a-galton-board-for-the-80-20-rule");
-const includeDrafts = import.meta.env.PUBLIC_INCLUDE_DRAFTS === "true";
-const writeupUrl = writeup && (includeDrafts || !writeup.data.draft) ? `/blog/${writeup.id}` : null;
+// Companion blog post on jonaylor.com.
+const writeupUrl = "https://jonaylor.com/blog/i-built-a-galton-board-for-the-80-20-rule";
 
 const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
 ---
 
-<BaseLayout
+<Layout
   title="Goeschel Board: a Galton board for the 80/20 rule"
   description={description}
   image={ogImage}
@@ -110,7 +112,6 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(productJsonLd)} />
 
-  <Navigation />
 
   <main class="gb max-w-5xl mx-auto px-4 sm:px-5 md:px-10 py-10 min-h-screen" data-goeschel-status={status}>
     {/* 1. Hero */}
@@ -126,23 +127,36 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
           Two clear acrylic sheets form the cover and ball path. Behind them, two black sheets hold the pegs and form the back panel. Flip the board to reset it.
         </p>
 
-        <p class="flex items-baseline gap-2 mb-1">
-          <span class="text-3xl font-bold" data-goeschel-price>{price}</span>
-          <span class="text-sm text-text-muted">USD</span>
-        </p>
-        <ul class="text-sm text-text-secondary mb-6 space-y-1">
-          <li>{statusLine}</li>
-          {status !== "sold-out" && <li>Ships within {board.shipsWithinDays} days of ordering</li>}
-          <li>Ships to the {board.shipsTo}</li>
-          <li>
-            Shipping: {shipping ? <>flat {shipping}, added at checkout</> : <>flat $___, added at checkout <span class="gb-todo">TODO: shipping cost</span></>}
-          </li>
-        </ul>
+        {free ? (
+          <>
+            <p class="text-lg font-semibold mb-1">Build your own. The laser-cut files are free.</p>
+            <ul class="text-sm text-text-secondary mb-6 space-y-1">
+              <li>DXF files for all four acrylic layers</li>
+              <li>A pin-fit test strip to check your pins</li>
+              {board.download.includesInstructions && <li>Step-by-step build instructions (PDF)</li>}
+            </ul>
+          </>
+        ) : (
+          <>
+            <p class="flex items-baseline gap-2 mb-1">
+              <span class="text-3xl font-bold" data-goeschel-price>{price}</span>
+              <span class="text-sm text-text-muted">USD</span>
+            </p>
+            <ul class="text-sm text-text-secondary mb-6 space-y-1">
+              <li>{statusLine}</li>
+              {status !== "sold-out" && <li>Ships within {board.shipsWithinDays} days of ordering</li>}
+              <li>Ships to the {board.shipsTo}</li>
+              <li>
+                Shipping: {shipping ? <>flat {shipping}, added at checkout</> : <>flat $___, added at checkout <span class="gb-todo">TODO: shipping cost</span></>}
+              </li>
+            </ul>
+          </>
+        )}
 
         <GoeschelBuy status={status} paymentLinkUrl={paymentLinkUrl} placement="hero" />
       </div>
 
-      <GoeschelViewer />
+      <GoeschelViewer fallbackSrc="/compact.svg" />
     </section>
 
     {/* 2. How it works */}
@@ -180,13 +194,13 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
             loop
             playsinline
             preload="metadata"
-            poster="/goeschel-board/staircase-poster.jpg"
+            poster="/staircase-poster.jpg"
             width="1280"
             height="720"
             aria-label="Animation: 1,000 balls drop through six stacked stages and fill the bins in halves"
           >
-            <source src="/goeschel-board/staircase.webm" type="video/webm" />
-            <source src="/goeschel-board/staircase.mp4" type="video/mp4" />
+            <source src="/staircase.webm" type="video/webm" />
+            <source src="/staircase.mp4" type="video/mp4" />
           </video>
           <figcaption class="text-sm text-text-muted mt-2">The original six-stage design with 1,000 balls. The compact board uses five stages.</figcaption>
         </figure>
@@ -301,24 +315,34 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
             poster={flipLoopPoster}
             aria-label="Goeschel Board being flipped over and the balls pouring through the stages"
           >
-            {flipLoopHasWebm && <source src="/goeschel-board/flip-loop.webm" type="video/webm" />}
-            <source src="/goeschel-board/flip-loop.mp4" type="video/mp4" />
+            {flipLoopHasWebm && <source src="/flip-loop.webm" type="video/webm" />}
+            <source src="/flip-loop.mp4" type="video/mp4" />
           </video>
         )}
       <dl class="gb-specs">
         <div><dt>Size</dt><dd>{board.specs.size}</dd></div>
-        <div>
-          <dt>Depth</dt>
-          <dd>{board.specs.depth ?? <span class="gb-todo">TODO: measure (4 acrylic layers plus bolt heads and nuts)</span>}</dd>
-        </div>
-        <div>
-          <dt>Weight</dt>
-          <dd>{board.specs.weight ?? <span class="gb-todo">TODO: weigh the board</span>}</dd>
-        </div>
+        {!free && (
+          <>
+            <div>
+              <dt>Depth</dt>
+              <dd>{board.specs.depth ?? <span class="gb-todo">TODO: measure (4 acrylic layers plus bolt heads and nuts)</span>}</dd>
+            </div>
+            <div>
+              <dt>Weight</dt>
+              <dd>{board.specs.weight ?? <span class="gb-todo">TODO: weigh the board</span>}</dd>
+            </div>
+          </>
+        )}
         <div><dt>Balls</dt><dd>{board.specs.balls}</dd></div>
         <div><dt>Materials</dt><dd>{board.specs.materials}</dd></div>
-        <div><dt>In the box</dt><dd>Goeschel Board with its steel balls</dd></div>
-        <div><dt>Made</dt><dd>To order, in a batch of {board.batchSize}</dd></div>
+        {free ? (
+          <div><dt>Files</dt><dd>DXF, one per layer, a pin-fit test strip and a PDF build guide</dd></div>
+        ) : (
+          <>
+            <div><dt>In the box</dt><dd>Goeschel Board with its steel balls</dd></div>
+            <div><dt>Made</dt><dd>To order, in a batch of {board.batchSize}</dd></div>
+          </>
+        )}
       </dl>
     </section>
 
@@ -326,6 +350,26 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
     <section class="mb-16" aria-labelledby="gb-faq">
       <h2 id="gb-faq" class="text-2xl font-bold mb-6">FAQ</h2>
       <div class="gb-faq">
+        {free && (
+          <>
+            <details>
+              <summary>What's in the download?</summary>
+              <ul class="list-disc pl-5 space-y-1">
+                {downloadContents.map((item) => <li>{item}</li>)}
+              </ul>
+            </details>
+            <details>
+              <summary>What do I need to build it?</summary>
+              <p>
+                The four panels cut from 3 mm cast acrylic by any online laser-cutting service
+                (no laser cutter of your own needed), about 850 2 mm steel balls, 50 dowel pins
+                (3 mm × 6 mm), and 18 M3 × 16 mm screws with nuts. The guide lists everything,
+                and assembly takes about an hour once the parts arrive.
+              </p>
+            </details>
+          </>
+        )}
+        {!free && (<>
         <details>
           <summary>Where do you ship, and how much is shipping?</summary>
           <p>
@@ -342,6 +386,7 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
             <a href={`mailto:${board.contactEmail}`}>{board.contactEmail}</a> to arrange a return.
           </p>
         </details>
+        </>)}
         <details>
           <summary>How do I reset it?</summary>
           <p>Flip it over. That's the whole reset.</p>
@@ -350,14 +395,14 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
           <summary>Is the 80/20 real or approximate?</summary>
           <p>
             It's statistical. Each pour lands near ½, ¼, ⅛ … of the balls in successive bins, never
-            exactly, and the more balls you pour, the closer it gets. With about 700 balls it's close.
+            exactly, and the more balls you pour, the closer it gets. With about 850 balls it's close.
           </p>
         </details>
         <details>
           <summary>How do I contact you?</summary>
           <p>
             Email <a href={`mailto:${board.contactEmail}`}>{board.contactEmail}</a> with any question
-            about an order.
+            {free ? "about the build." : "about an order."}
           </p>
         </details>
       </div>
@@ -365,16 +410,19 @@ const binHeights = [100, 50, 25, 12.5, 6.25, 6.25];
 
     {/* 7. Final buy */}
     <section class="p-6 border border-default rounded-lg" aria-labelledby="gb-buy">
-      <h2 id="gb-buy" class="text-2xl font-bold mb-2">Get a Goeschel Board</h2>
+      <h2 id="gb-buy" class="text-2xl font-bold mb-2">{free ? "Build your own Goeschel Board" : "Get a Goeschel Board"}</h2>
       <p class="text-text-secondary mb-5">
-        <span class="font-semibold text-text">{price}</span> · {statusLine}{status !== "sold-out" && <> · ships within {board.shipsWithinDays} days</>}
+        {free ? (
+          <>Download the laser-cut files for free.</>
+        ) : (
+          <><span class="font-semibold text-text">{price}</span> · {statusLine}{status !== "sold-out" && <> · ships within {board.shipsWithinDays} days</>}</>
+        )}
       </p>
       <GoeschelBuy status={status} paymentLinkUrl={paymentLinkUrl} placement="footer" />
     </section>
   </main>
 
-  <Footer />
-</BaseLayout>
+</Layout>
 
 <script>
   // Autoplay the muted loops, unless the visitor prefers reduced motion (then the poster stays).

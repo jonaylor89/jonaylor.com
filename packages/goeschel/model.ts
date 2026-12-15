@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { goeschelBins } from "../../data/goeschel-board";
+import { goeschelBins } from "./bins";
 import { bolts, outline, pegCenters, pegSheet, plateGeometry, plateShape } from "./plate";
 import { position, pour, total } from "./pour";
 import { clearAcrylic, contactShadows, floorShadow, studio } from "./studio";

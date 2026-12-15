@@ -8,14 +8,22 @@ type Env = {
 	};
 };
 
-function redirect(destination: string, source: URL): Response {
+const goeschelBoardSite = "https://goeschelboard.jonaylor.com";
+const movedPaths: Record<string, string> = {
+	"/goeschel-board": `${goeschelBoardSite}/`,
+	"/goeschel-board/": `${goeschelBoardSite}/`,
+	"/goeschel-board/thanks": `${goeschelBoardSite}/thanks`,
+	"/goeschel-board/thanks/": `${goeschelBoardSite}/thanks`,
+};
+
+function redirect(destination: string, source: URL, status = 302): Response {
 	const target = new URL(destination);
 
 	for (const [key, value] of source.searchParams) {
 		target.searchParams.append(key, value);
 	}
 
-	return Response.redirect(target.toString(), 302);
+	return Response.redirect(target.toString(), status);
 }
 
 export default {
@@ -35,6 +43,12 @@ export default {
 			}
 
 			return new Response("Short link not found", { status: 404 });
+		}
+
+		// The storefront moved to its own site. The paper and the viewer's drawing stay here.
+		const moved = movedPaths[url.pathname];
+		if (moved) {
+			return redirect(moved, url, 301);
 		}
 
 		return env.ASSETS.fetch(request);

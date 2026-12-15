@@ -1,0 +1,29 @@
+{
+	"name": "goeschelboard-site",
+	"type": "module",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "astro dev --port 4322",
+		"build": "astro build",
+		"deploy": "wrangler deploy",
+		"preview": "astro preview --port 4322",
+		"test": "playwright test",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
+		"format": "biome format --write ."
+	},
+	"dependencies": {
+		"@jonaylor/download-gate": "workspace:*",
+		"@jonaylor/goeschel": "workspace:*",
+		"@astrojs/sitemap": "^3.7.4",
+		"@tailwindcss/vite": "^4.3.1",
+		"astro": "^7.3.8",
+		"tailwindcss": "^4.3.1"
+	},
+	"devDependencies": {
+		"@playwright/test": "^1.57.0",
+		"sharp": "^0.34.5",
+		"typescript": "^5"
+	}
+}

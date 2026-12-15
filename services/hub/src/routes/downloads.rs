@@ -43,6 +43,11 @@ pub const DOWNLOADABLE_APPS: &[DownloadableApp] = &[
         name: "Fuego",
         download_url: "https://downloads.jonaylor.com/fuego.dmg",
     },
+    DownloadableApp {
+        slug: "goeschel-board",
+        name: "the Goeschel Board build files",
+        download_url: "https://goeschelboard.jonaylor.com/goeschel-board-files.zip",
+    },
 ];
 
 /// Repeat downloads of the same app inside this window are recorded but don't
