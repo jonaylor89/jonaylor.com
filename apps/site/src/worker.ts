@@ -8,12 +8,12 @@ type Env = {
 	};
 };
 
-const goeschelBoardSite = "https://goeschelboard.jonaylor.com";
+const goeschelBoardPost = "https://jonaylor.com/blog/i-built-a-galton-board-for-the-80-20-rule";
 const movedPaths: Record<string, string> = {
-	"/goeschel-board": `${goeschelBoardSite}/`,
-	"/goeschel-board/": `${goeschelBoardSite}/`,
-	"/goeschel-board/thanks": `${goeschelBoardSite}/thanks`,
-	"/goeschel-board/thanks/": `${goeschelBoardSite}/thanks`,
+	"/goeschel-board": goeschelBoardPost,
+	"/goeschel-board/": goeschelBoardPost,
+	"/goeschel-board/thanks": goeschelBoardPost,
+	"/goeschel-board/thanks/": goeschelBoardPost,
 };
 
 function redirect(destination: string, source: URL, status = 302): Response {
@@ -45,7 +45,7 @@ export default {
 			return new Response("Short link not found", { status: 404 });
 		}
 
-		// The storefront moved to its own site. The paper and the viewer's drawing stay here.
+		// The storefront became a download in the blog post. The paper and the viewer's drawing stay.
 		const moved = movedPaths[url.pathname];
 		if (moved) {
 			return redirect(moved, url, 301);

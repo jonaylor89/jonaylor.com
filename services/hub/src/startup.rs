@@ -246,7 +246,6 @@ fn build_router(
             "https://paperclock.jonaylor.com".parse().unwrap(),
             "https://parlo.jonaylor.com".parse().unwrap(),
             "https://saintjohn.jonaylor.com".parse().unwrap(),
-            "https://goeschelboard.jonaylor.com".parse().unwrap(),
             "https://getfuego.dev".parse().unwrap(),
             "https://www.getfuego.dev".parse().unwrap(),
             "http://localhost:4321".parse().unwrap(),

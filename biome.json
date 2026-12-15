@@ -12,7 +12,6 @@
 			"apps/rvaremix/**",
 			"apps/intheloopstudio/**",
 			"apps/site/**",
-			"apps/goeschelboard/**",
 			"apps/redirects/**",
 			"apps/weiterleitung-inbound/**",
 			"packages/download-gate/**",

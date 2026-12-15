@@ -202,7 +202,8 @@ const layers = [
           };
           scrub.oninput = () => {
             if (!clip) return;
-            cursor = clip.duration * Number(scrub.value) / 1000;
+            // Divide first: 1000 / 1000 is exactly 1, so the slider's end lands exactly on the bin.
+            cursor = clip.duration * (Number(scrub.value) / 1000);
             focus = 1;
             paused = true;
             schedule();

@@ -46,7 +46,7 @@ pub const DOWNLOADABLE_APPS: &[DownloadableApp] = &[
     DownloadableApp {
         slug: "goeschel-board",
         name: "the Goeschel Board build files",
-        download_url: "https://goeschelboard.jonaylor.com/goeschel-board-files.zip",
+        download_url: "https://jonaylor.com/goeschel-board/goeschel-board-files.zip",
     },
 ];
 

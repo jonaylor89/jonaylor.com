@@ -1,7 +1,7 @@
 # @jonaylor/goeschel
 
 The interactive 3D Goeschel Board (a pour of 700 balls you can flip, follow and take apart),
-shared by the blog post on jonaylor.com and the storefront at goeschelboard.jonaylor.com.
+embedded in the Goeschel Board blog post on jonaylor.com.
 
 ```astro
 ---
