@@ -1,0 +1,10 @@
+# LaTeX build output. Compile in place; the published PDF lives in apps/site/public/goeschel-board/paper.pdf.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+/goeschel-board/pareto_galton_board.pdf
