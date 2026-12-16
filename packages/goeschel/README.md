@@ -17,5 +17,5 @@ import { compactSvg } from "@jonaylor/goeschel/compact-svg";
 export const GET = () => new Response(compactSvg(), { headers: { "Content-Type": "image/svg+xml" } });
 ```
 
-`@jonaylor/goeschel/bins` exports the bin labels and expected shares. The viewer's text uses the
+`@jonaylor/goeschel/bins` exports the bin labels. The viewer's text uses the
 host page's `--font-mono` and `--font-figtree` variables.

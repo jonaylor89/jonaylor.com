@@ -8,22 +8,14 @@ type Env = {
 	};
 };
 
-const goeschelBoardPost = "https://jonaylor.com/blog/i-built-a-galton-board-for-the-80-20-rule";
-const movedPaths: Record<string, string> = {
-	"/goeschel-board": goeschelBoardPost,
-	"/goeschel-board/": goeschelBoardPost,
-	"/goeschel-board/thanks": goeschelBoardPost,
-	"/goeschel-board/thanks/": goeschelBoardPost,
-};
-
-function redirect(destination: string, source: URL, status = 302): Response {
+function redirect(destination: string, source: URL): Response {
 	const target = new URL(destination);
 
 	for (const [key, value] of source.searchParams) {
 		target.searchParams.append(key, value);
 	}
 
-	return Response.redirect(target.toString(), status);
+	return Response.redirect(target.toString(), 302);
 }
 
 export default {
@@ -43,12 +35,6 @@ export default {
 			}
 
 			return new Response("Short link not found", { status: 404 });
-		}
-
-		// The storefront became a download in the blog post. The paper and the viewer's drawing stay.
-		const moved = movedPaths[url.pathname];
-		if (moved) {
-			return redirect(moved, url, 301);
 		}
 
 		return env.ASSETS.fetch(request);

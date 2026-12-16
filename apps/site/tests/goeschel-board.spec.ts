@@ -85,7 +85,7 @@ test.describe("Goeschel Board blog post", () => {
 	});
 });
 
-test.describe("Goeschel redirects", () => {
+test.describe("Goeschel short link", () => {
 	test("jnay.me/goeschel goes to the post", async () => {
 		expect(shortlinks["/goeschel"]).toBe(postUrl);
 
@@ -95,22 +95,6 @@ test.describe("Goeschel redirects", () => {
 		);
 		expect(response.status).toBe(302);
 		expect(response.headers.get("location")).toBe(`${postUrl}?utm_source=youtube`);
-	});
-
-	test("the old storefront URLs move to the post, the files stay", async () => {
-		for (const path of ["/goeschel-board", "/goeschel-board/", "/goeschel-board/thanks"]) {
-			const response = await worker.fetch(
-				new Request(`https://jonaylor.com${path}?utm_source=x`),
-				assets
-			);
-			expect(response.status, path).toBe(301);
-			expect(response.headers.get("location")).toBe(`${postUrl}?utm_source=x`);
-		}
-
-		for (const path of ["/goeschel-board/paper.pdf", zipPath]) {
-			const response = await worker.fetch(new Request(`https://jonaylor.com${path}`), assets);
-			expect(response.status, path).toBe(200);
-		}
 	});
 });
 
