@@ -1,6 +1,7 @@
 .turbo
 node_modules/
 .claude/
+.wrangler/
 
 # Credentials must never enter the monorepo (including new native/Python apps).
 .env
@@ -11,3 +12,6 @@ node_modules/
 *.p12
 *.pfx
 client_secret*.json
+
+# macOS
+.DS_Store

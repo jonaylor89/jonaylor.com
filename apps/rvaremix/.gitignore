@@ -32,7 +32,7 @@ dist/
 # want to share with others (see
 # https://github.com/withastro/astro/pull/11759#discussion_r1721444711)
 *.code-workspace
-o# build output
+# build output
 dist/
 
 # Local fonts

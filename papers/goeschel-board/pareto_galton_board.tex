@@ -1,0 +1,302 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\begin{document}
+
+\title{Generating Power-Law Distributions Using Quincunxes}
+
+\author{\IEEEauthorblockN{Johannes Naylor}
+\IEEEauthorblockA{December 14, 2026}}
+
+\maketitle
+
+\begin{abstract}
+The Galton board, or quincunx, is the standard physical demonstration of the central limit theorem. We present a static, gravity-driven quincunx arrangement whose output follows a Pareto (power-law) distribution rather than a Gaussian. The apparatus consists of identical quincunx stages connected in series; each stage terminates in a knife edge that retains a fraction $p$ of the incident particles and passes the remainder to the next stage. The stage at which a particle is retained is therefore geometrically distributed, and assigning bin $k$ the fixed value $b^k$ yields the survival function $P(X\ge x)=x^{-\alpha}$ with $\alpha=\ln\bigl(1/(1-p)\bigr)/\ln b$. With $b=2^{1/1.16}$, a retention fraction of one half produces $\alpha=1.16$, the exponent associated with the 80/20 rule. A five-stage apparatus was fabricated from laser-cut acrylic and tested with 853 steel balls of 2\,mm diameter in a single trial. The observed bin counts were 550, 201, 81, 14, 7 and 0, giving a pooled retention fraction $\hat p=0.663$ and an estimated tail index $\hat\alpha=1.82$ (95\% confidence interval 1.70--1.96). The empirical survival function is approximately linear on logarithmic axes, although the hypothesis of a common retention fraction across stages is rejected at the 5\% level ($\chi^2=12.7$, $\nu=4$, $p=0.013$). A two-dimensional rigid-body simulation of the same geometry predicted retention fractions between 0.01 and 0.37 depending on unmeasured contact parameters. Operation further revealed clogging at the stage constrictions, sensitivity to the feed rate and inclination, and compliance of the knife supports, for which design revisions are proposed. The results indicate that the power-law form is a structural property of the cascade, whereas the exponent must be calibrated experimentally.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Galton board, quincunx, Pareto distribution, power law, fat tails, geometric distribution, survival analysis, granular flow
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+Galton's quincunx~\cite{galton1889} illustrates the central limit theorem mechanically. A particle descending through $n$ rows of pegs undergoes a sequence of approximately independent and symmetric lateral deflections, and its final position is the sum of these increments. The resulting histogram is binomial and converges to a Gaussian as $n$ increases.
+
+Many empirical quantities are not well described by sums of small independent effects. Incomes, city populations, file sizes and citation counts are heavy-tailed~\cite{newman2005} and are frequently modeled by the Pareto distribution~\cite{pareto1896,arnold2015}, whose survival function decays as a power of its argument rather than exponentially in its square, although rigorous statistical tests often find alternative heavy-tailed models, such as the lognormal, equally or more consistent with such data~\cite{clauset2009}. Despite the ubiquity of such distributions, no comparably simple mechanical demonstration of them is in common use.
+
+This paper describes a quincunx-based apparatus that produces a power-law distribution using only gravity and fixed geometry, with no moving parts or external power. The contributions are:
+\begin{enumerate}
+\item a mechanism based on geometric stopping in a cascade of identical quincunx stages, together with its analysis (Section~\ref{sec:principle});
+\item a laser-cut acrylic realization and its critical dimensions (Section~\ref{sec:design});
+\item an experimental characterization with 853 particles, including estimation of the tail index and a test of stage homogeneity (Section~\ref{sec:results});
+\item a comparison with a rigid-body simulation of the same geometry, which identifies the limits of numerical design for this class of device (Section~\ref{sec:sim});
+\item an analysis of deficiencies observed in operation, with proposed revisions (Section~\ref{sec:deficiencies}).
+\end{enumerate}
+
+%=====================================================================
+\section{Background}
+
+\subsection{The Quincunx and the Normal Distribution}
+For $n$ rows and symmetric deflections, the number of rightward deflections $J$ is binomially distributed,
+\begin{equation}
+P(J=j)=\binom{n}{j}2^{-n},\qquad j=0,\dots,n.
+\end{equation}
+As $n\to\infty$, $(J-n/2)/\sqrt{n/4}$ converges in distribution to a standard normal variable, whose density $\propto e^{-z^2/2}$ decays super-exponentially. Fewer than one observation in $10^6$ lies beyond five standard deviations.
+
+\subsection{The Pareto Distribution}
+A Pareto random variable with scale $x_m$ and tail index $\alpha$ has survival function
+\begin{equation}
+S(x)=P(X\ge x)=\left(\frac{x}{x_m}\right)^{-\alpha},\qquad x\ge x_m .
+\label{eq:pareto}
+\end{equation}
+The distribution is scale invariant: $S(cx)/S(x)=c^{-\alpha}$ for all $x$, and $S$ is linear with slope $-\alpha$ on logarithmic axes. For $\alpha>1$ the mean is finite, and the fraction of the total held by the largest fraction $q$ of the population is $q^{1-1/\alpha}$~\cite{arnold2015}. The 80/20 rule ($q=0.2$, share $0.8$) therefore corresponds to
+\begin{equation}
+\alpha^\star=\frac{\ln 5}{\ln 4}\approx1.161 .
+\label{eq:8020}
+\end{equation}
+
+\subsection{Generative Mechanisms}
+Numerous mechanisms generate power laws~\cite{mitzenmacher2004,newman2005}. The one relevant here is the exponential transformation of an exponential variable: if $Y$ is exponentially distributed and $X=e^{cY}$, then $X$ is Pareto distributed. Reed~\cite{reed2001} and Reed and Hughes~\cite{reedhughes2002} showed that exponential growth observed after an exponentially distributed time yields power-law tails, and that this mechanism accounts for a wide range of empirical distributions. The apparatus described below is a discrete analogue in which the number of stages traversed is geometric and the value assigned to each stage grows geometrically.
+
+%=====================================================================
+\section{Principle of Operation}\label{sec:principle}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/concept.pdf}
+\caption{Schematic of the cascade for $p=\tfrac12$. Each stage is a quincunx whose output is divided by a knife edge. A fraction $p$ of incident particles is retained in the stage bin and the remainder proceeds to the next stage. Bin $k$ is assigned the fixed value $x=b^k$.}
+\label{fig:concept}
+\end{figure}
+
+\subsection{Geometric Stopping}
+Consider $K$ stages in series (Fig.~\ref{fig:concept}). If each stage retains the same fraction $p$ of the particles incident upon it, stage $k$ ($k=0,\dots,K-1$) receives $N(1-p)^k$ of $N$ input particles and its bin collects
+\begin{equation}
+n_k=N\,p\,(1-p)^k ,
+\end{equation}
+while the remaining $N(1-p)^K$ particles are collected in a terminal bin. The index of the retaining stage is geometrically distributed, the discrete analogue of the exponential distribution.
+
+\subsection{Logarithmic Bin Values}
+Let bin $k$ carry the value $x_k=b^k$ for a fixed base $b>1$ specified prior to operation. A particle has value at least $x_k$ if and only if it passes the first $k$ stages, so
+\begin{equation}
+P(X\ge x_k)=(1-p)^k=\bigl(b^k\bigr)^{-\alpha}=x_k^{-\alpha},
+\label{eq:surv}
+\end{equation}
+\begin{equation}
+\alpha=\frac{\ln\bigl(1/(1-p)\bigr)}{\ln b}.
+\label{eq:alpha}
+\end{equation}
+Equation~\eqref{eq:surv} holds exactly at every lattice point; the bins therefore sample a Pareto distribution with $x_m=1$. The retention fraction $p$ is determined by the apparatus and the base $b$ by the labeling. For $p=\tfrac12$, the choice
+\begin{equation}
+b=2^{1/1.16}\approx1.818
+\end{equation}
+gives $\alpha=1.16$. For a five-stage apparatus the bin values are $1, 1.82, 3.30, 6.01, 10.9$, and $\ge19.8$ for the terminal bin.
+
+The bin values are fixed in advance and are not fitted to observed counts. Whether an output follows a power law is determined solely by whether the retention fractions are equal across stages, a condition that is independent of the labeling; the labeling serves only to map the common retention fraction to a tail index through~\eqref{eq:alpha}. A linear value scale ($x_k=k+1$) is also attainable, but requires stage-dependent retention fractions $h_k=1-\bigl(k/(k+1)\bigr)^{\alpha}$ and hence individually positioned knife edges; it is not considered further.
+
+\subsection{Sensitivity to Knife Position}
+Let $F$ denote the distribution function of the horizontal positions at which particles cross the height of the knife edge. A knife at $x_\text{knife}$ retains $p=F(x_\text{knife})$, and $\mathrm{d}p/\mathrm{d}x=f(x_\text{knife})$. A stage that disperses particles broadly yields a small density at the knife and is correspondingly tolerant of positional error. A stage that concentrates particles into a small number of discrete channels, or that receives particles with nonzero mean lateral velocity, shifts or sharpens $F$ and makes $p$ sensitive to both geometry and inflow conditions.
+
+\subsection{Moments and Truncation}
+The mean of the untruncated cascade is finite if and only if $b(1-p)<1$, equivalently $\alpha>1$. For $p=\tfrac12$,
+\begin{equation}
+E[X]=\sum_{k\ge0}p(1-p)^k b^k=\frac{p}{1-b(1-p)}\approx5.48 ,
+\end{equation}
+and the largest 20\% of observations account for 79.6\% of the total, consistent with~\eqref{eq:8020}. A physical apparatus is necessarily truncated, so aggregate quantities depend on the value assigned to the terminal bin. The distributional form at each lattice point is unaffected.
+
+\subsection{Estimation and Homogeneity Test}
+Let $R_k=\sum_{j\ge k}n_j$ denote the number of particles reaching stage $k$, including the terminal bin. The stage retention fractions are estimated by $\hat h_k=n_k/R_k$. Under a constant hazard the stage index is a right-censored geometric variable, and the maximum-likelihood estimator pools the stages:
+\begin{equation}
+\hat p=\frac{\sum_{k=0}^{K-1}n_k}{\sum_{k=0}^{K-1}R_k},\qquad
+\hat\alpha=\frac{\ln\bigl(1/(1-\hat p)\bigr)}{\ln b}.
+\end{equation}
+Homogeneity of the retention fractions is assessed with
+\begin{equation}
+\chi^2=\sum_{k=0}^{K-1}\frac{(n_k-R_k\hat p)^2}{R_k\hat p(1-\hat p)},
+\end{equation}
+which has $K-1$ degrees of freedom under the null hypothesis. By the delta method,
+$\operatorname{sd}(\hat\alpha)\approx\sqrt{\hat p(1-\hat p)/\textstyle\sum R_k}\,/\,\bigl((1-\hat p)\ln b\bigr)$.
+Table~\ref{tab:finite} reports the sampling distribution of $\hat\alpha$ for an ideal five-stage cascade with $p=\tfrac12$. These intervals assume that particles traverse the apparatus independently; Section~\ref{sec:results} discusses departures from that assumption.
+
+\begin{table}[t]
+\caption{Sampling Distribution of $\hat\alpha$ for an Ideal Five-Stage Cascade ($p=\tfrac12$, $\alpha=1.16$); 20{,}000 Monte Carlo Replications}
+\label{tab:finite}
+\centering
+\begin{tabular}{rccc}
+\toprule
+$N$ & 5th percentile & Median & 95th percentile\\
+\midrule
+  500 & 1.076 & 1.160 & 1.254\\
+  853 & 1.095 & 1.161 & 1.230\\
+ 1000 & 1.099 & 1.161 & 1.226\\
+ 2000 & 1.117 & 1.160 & 1.205\\
+ 5000 & 1.133 & 1.160 & 1.188\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Apparatus}\label{sec:design}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\columnwidth]{fig/acr_board.pdf}
+\caption{The $205\times375$\,mm apparatus as specified in the fabrication files: channel outline of the middle layer, peg positions (dark) and knife edges (red). Particles are released from the upper reservoir, descend an $8^\circ$ shelf, and enter stage S1. Bin values are indicated below each bin.}
+\label{fig:board}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{fig/acr_stage.pdf}
+\caption{Detail of stage S1 (dimensions in mm). Particles pass a 3.84\,mm constriction and a four-row array of ten pegs before reaching the knife edge, located 3.3\,mm to the right of the array axis and 13.6\,mm below the final row. Particles to the left of the knife are retained in bin 1; the remainder are conveyed by the inclined ramp to stage S2.}
+\label{fig:stage}
+\end{figure}
+
+\subsection{Construction}
+The apparatus (Fig.~\ref{fig:board}) comprises four laser-cut sheets fastened with M3 hardware through 3.2\,mm clearance holes: a transparent acrylic front panel, a middle acrylic layer whose cutout defines the particle channel, a peg plate, and a rear cover. The channel forms a single continuous region containing the reservoir, feed shelf, inlet funnel, five stages and six collection bins. Critical dimensions, taken directly from the fabrication files, are listed in Table~\ref{tab:dims}.
+
+\begin{table}[t]
+\caption{Critical Dimensions of the Apparatus (mm)}
+\label{tab:dims}
+\centering
+\begin{tabular}{lr}
+\toprule
+Parameter & Value\\
+\midrule
+Overall dimensions & $205\times375$\\
+Stages; pegs per stage (total) & 5; 10 (50)\\
+Particle (steel ball) diameter & 2.0\\
+Peg mounting-hole diameter & 2.95\\
+Horizontal peg pitch; row spacing & 6.00; 5.20\\
+Constriction width & 3.84\\
+Knife offset from array axis; depth below final row & 3.3; 13.6\\
+Stage pitch, horizontal; vertical & 30.0; 55.0\\
+Bin width; divider thickness & 27; 3\\
+Inclination of funnel walls and ramps; feed shelf & $39^\circ$; $8^\circ$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stage Geometry}
+Each stage (Fig.~\ref{fig:stage}) consists of a converging funnel terminating in a 3.84\,mm constriction, a four-row triangular array of ten pegs at 6\,mm pitch, and a knife edge formed by the rounded upper end of the ramp leading to the next stage. The upper surface of each ramp also forms the left wall of the following funnel, so that stages S2--S5 receive particles under identical conditions along a $39^\circ$ incline. Stage S1 is supplied by the inlet funnel beneath the feed shelf, whose wall has the same inclination. The design objective was equal retention fractions at all stages.
+
+%=====================================================================
+\section{Experimental Results}\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/acr_result.pdf}
+\caption{Experimental results, $N=853$. Left: empirical survival function on logarithmic axes with the design curve $x^{-1.16}$ and the fitted curve $x^{-1.82}$; the terminal bin was empty, so the final point is at $x=10.9$. Right: stage retention fractions with 95\% Wilson intervals; the dashed line is the pooled estimate $\hat p$, and the numbers indicate the particles $R_k$ reaching each stage.}
+\label{fig:result}
+\end{figure}
+
+\begin{table}[t]
+\caption{Observed Counts and Geometric Fit ($\hat p=0.663$)}
+\label{tab:counts}
+\centering
+\begin{tabular}{crrrc}
+\toprule
+Bin & Value & Observed & Expected & $\hat h_k$ [95\% CI]\\
+\midrule
+1 & 1.00 & 550 & 565.8 & 0.645 [0.61, 0.68]\\
+2 & 1.82 & 201 & 190.5 & 0.663 [0.61, 0.71]\\
+3 & 3.30 & 81 & 64.1 & 0.794 [0.71, 0.86]\\
+4 & 6.01 & 14 & 21.6 & 0.667 [0.45, 0.83]\\
+5 & 10.9 & 7 & 7.3 & 1.000 [0.65, 1.00]\\
+Terminal & $\ge$19.8 & 0 & 3.7 & --\\
+\midrule
+Total & & 853 & 853.0 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tail Index}
+A single trial of $N=853$ steel balls of 2\,mm diameter was conducted by tilting the apparatus gradually from flat to upright to avoid jamming. The settled balls in each bin were counted from photographs aided by edge detection, producing the counts listed in Table~\ref{tab:counts}. Successive bin counts decrease by an approximately constant ratio, and the empirical survival function is approximately linear on logarithmic axes (Fig.~\ref{fig:result}). The pooled retention fraction is $\hat p=0.663$, giving
+\begin{equation}
+\hat\alpha=1.82,\qquad 95\%\ \text{CI}\ [1.70,\,1.96],
+\end{equation}
+where the interval is obtained from 20{,}000 parametric bootstrap replications; the delta-method standard error of 0.066 is consistent with it. Both assume independent particle trajectories. The clogging and particle--particle interactions described in Section~\ref{sec:deficiencies} introduce correlation between successive particles, which would make the true sampling variability larger than stated. The apparatus therefore produces a power-law distribution with a tail index exceeding the design value of 1.16, because its knife edges retain approximately two thirds rather than one half of the incident particles. At this retention fraction the largest 20\% of observations account for 41\% of the total value on the truncated apparatus, 47\% for the corresponding untruncated discrete cascade, and 48\% for a continuous Pareto distribution with $\alpha=1.82$.
+
+\subsection{Stage Homogeneity}
+The retention fractions of stages 1 and 2 agree closely (0.645 and 0.663). Stage 3 retained 0.794 of 102 incident particles, and stage 5 retained all seven. The hypothesis of a common retention fraction is rejected ($\chi^2=12.7$, $\nu=4$, $p=0.013$; a parametric bootstrap gives the same $p$-value), and remains rejected when the test is restricted to stages 1--4 ($p=0.03$). The probability of an empty terminal bin under the fitted model is 0.025. Because correlated flow inflates the variance of stage counts relative to the binomial model, the $\chi^2$ statistic may overstate the evidence against homogeneity. The data therefore indicate that the stages are similar but not identical, with stage 3 the principal departure. A single trial does not distinguish a systematic difference in stage 3 from sampling variation; the operational factors identified in Section~\ref{sec:deficiencies}, namely operator-dependent feed and compliant knife supports, are plausible systematic causes.
+
+\subsection{Calibration of the Tail Index}
+Since the bin values are fixed, the tail index is adjusted only through $p$, which is governed by the knife positions. Because particles to the left of a knife edge are retained, $p=F(x_\text{knife})$ increases with rightward displacement of the knife. Attaining $\alpha=1.16$ requires a lower retention fraction, which corresponds to a common leftward displacement of all knife edges. Equation~\eqref{eq:alpha} gives the tail index implied by any measured $\hat p$; equality of the stage retention fractions determines whether the survival function remains linear.
+
+%=====================================================================
+\section{Comparison with Numerical Simulation}\label{sec:sim}
+
+\subsection{Model}
+The apparatus was designed with a two-dimensional rigid-disc simulation of the fabricated geometry, in which walls are represented by the channel outline, pegs by fixed discs, and particles by mobile discs. Contacts are resolved by projection. At each impact whose normal approach speed exceeds a small threshold, the normal velocity is reversed and scaled by a coefficient of restitution of 0.2 (peg), 0.15 (wall) or 0.3 (particle--particle), the tangential velocity is multiplied by an impact friction factor of 0.6, and the contact normal is first rotated by a random angle of standard deviation 0.08\,rad to represent surface irregularity; slower contacts are treated as perfectly inelastic sliding. The model neglects rolling, particle spin, and contact with the front and rear panels.
+
+\subsection{Predicted and Observed Retention}
+For the 2\,mm particles used in the experiment, the model predicted a retention fraction of approximately 0.03 per stage, against an observed value of 0.66. In the model, particles enter each constriction with lateral momentum acquired on the $39^\circ$ incline, retain it through the four peg rows, and cross the knife height 13--17\,mm to the right of the array axis. When particles were instead introduced at rest directly above the constriction of stage S1, the model gave a retention fraction of 0.507.
+
+\begin{table}[t]
+\caption{Simulated Retention Fraction Under Variation of Contact Parameters (1000 Particles)}
+\label{tab:sweep}
+\centering
+\begin{tabular}{lc}
+\toprule
+Parameter setting & Retention\\
+\midrule
+Nominal & 0.03\\
+Peg restitution 0.5 & 0.37\\
+Wall restitution 0.4 & 0.36\\
+Impact friction factor 0.3 & 0.01\\
+Impact friction factor 0.9 & 0.21\\
+Surface irregularity 0.2\,rad & 0.18\\
+Particle diameter 2.5\,mm & 0.36\\
+\midrule
+\textbf{Observed} & \textbf{0.66}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sweep} reports the predicted retention fraction as the contact parameters are varied over plausible ranges. The prediction ranges from 0.01 to 0.37. No parameter setting reproduces the observed value. The principal omissions of the model, rolling motion on the inclines and frictional contact with the front and rear panels of a channel half a particle diameter deeper than the particles, both act on the lateral velocity at the constriction and are plausible sources of the discrepancy.
+
+\subsection{Implications}
+Across parameter settings, stages that receive identical inflow exhibit similar retention fractions, so the model consistently predicts an approximately linear survival function even when the predicted tail index is inaccurate. This agrees with the close correspondence of stages 1 and 2 in the experiment. The simulation is therefore informative regarding the form of the output distribution but not its exponent, which must be determined experimentally.
+
+%=====================================================================
+\section{Observed Deficiencies and Proposed Revisions}\label{sec:deficiencies}
+Operation of the apparatus revealed three deficiencies that are not represented in the measured counts alone but bear directly on their interpretation. Each is described below with its probable mechanism and a proposed revision.
+
+\subsection{Clogging at Stage Constrictions}
+\emph{Observation.} Particles jammed frequently at the stage inlets during operation.
+
+\emph{Mechanism.} The constriction width of 3.84\,mm is 1.92 particle diameters, and the gap between adjacent pegs, approximately 3\,mm for pegs matching the 2.95\,mm mounting holes, is about 1.5 diameters. In granular discharge the probability of arch formation decreases rapidly as the ratio of outlet width to particle diameter increases, and outlets below a few diameters clog readily~\cite{to2001,zuriguel2005}. The problem is compounded by the channel depth: the 3\,mm middle layer is 1.5 times the particle diameter, so particles can pass beside or partially over one another. The flow is therefore not strictly two-dimensional, and two particles can wedge across a constriction that would admit them singly.
+
+\emph{Revision.} The constriction should be widened to several particle diameters, and the channel depth should match the particle diameter with a small clearance (approximately $1.05d$ to $1.2d$) so that particles remain in a single plane. Because the retention fraction depends on the distribution of particle positions at the knife rather than on the constriction width itself, the constriction may be widened provided the peg array is enlarged accordingly (additional rows, or a uniformly scaled array) so that the dispersion at the knife is preserved or increased, and the knife position is then recalibrated. A broader dispersion also reduces the sensitivity $\mathrm{d}p/\mathrm{d}x$ (Section~\ref{sec:principle}).
+
+\subsection{Dependence on Feed Rate and Angle}
+\emph{Observation.} The discharge from the reservoir had to be held to a particular rate and inclination; otherwise jamming occurred and the counts in the final bins were skewed.
+
+\emph{Mechanism.} The apparatus has no intrinsic flow control: the supply rate to stage S1 is set by the operator. Excessive rates produce clogging at the first constriction and particle--particle collisions within the stages, both of which alter the retention fraction. The inclination of the apparatus during release changes the lateral velocity with which particles enter S1, and S1 is fed through a different geometry from S2--S5. Both effects act on the inflow conditions on which stage homogeneity depends, and are a plausible contributor to the departure from homogeneity reported in Section~\ref{sec:results}.
+
+\emph{Revision.} The feed should be made independent of the operator. The discharge rate through an orifice in a granular reservoir is governed by the orifice width and is essentially independent of the fill height, provided the granular column above the orifice is sufficiently deep~\cite{beverloo1961}; the shallow, inclined reservoir of the present apparatus only partially satisfies this condition, so the revised reservoir should be deepened above the orifice. A fixed orifice, sized well above the clogging threshold, therefore provides a repeatable rate set by geometry alone. The orifice should discharge onto a runway that delivers particles to S1 through the same ramp geometry used between subsequent stages, so that all five stages receive identical inflow. The apparatus should be mounted on a stand that fixes its inclination.
+
+\subsection{Compliance of the Bin Dividers}
+\emph{Observation.} The acrylic bin dividers flexed during operation, displacing the knife edges.
+
+\emph{Mechanism.} Each knife edge is the upper end of a ramp carried by a 3\,mm wide divider that is attached to the rest of the middle layer only at its base, forming a cantilever whose free length, from the bin floor to the knife tip, ranges from approximately 255\,mm (S1) to 35\,mm (S5). Impacts and the accumulating weight of particles in the adjacent bin deflect it laterally. Because the retention fraction is $p=F(x_\text{knife})$, any displacement of the knife changes $p$ during the run, and differences in deflection between stages produce unequal retention fractions. Compliance alone does not account for the stage-3 departure, however: S1 and S2 have the longest cantilevers yet agree closely, so a stage-specific defect or local loading would also be required.
+
+\emph{Revision.} The knife position should be fixed independently of the divider. This can be achieved by pinning each knife tip and divider top to the front and rear panels with a transverse fastener, or by forming the knife edge from a rigid pin seated in the peg plate. The latter has the additional advantage that a row of alternative pin holes permits the knife position, and hence $\alpha$, to be calibrated without recutting the middle layer.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+Three conclusions bear on the design of such devices. First, because the power-law form depends on equal retention fractions, uniformity of the inflow conditions across stages is more consequential than any individual dimension. In the present apparatus, stages S2--S5 share an identical feed geometry, whereas S1 does not; nonetheless, S1 and S2 agree to within 0.02. Second, a small peg array beneath a narrow constriction discharges particles into a few discrete channels, so that the retention fraction depends strongly on the knife position relative to those channels and on the lateral momentum at entry. Larger arrays disperse particles more uniformly and reduce this sensitivity at the cost of overall size. Third, alternative configurations evaluated only in simulation, including open-boundary boards in which a particle performs a symmetric random walk until it exits through a single absorbing side boundary (whose survival probability decays as $n^{-1/2}$ by the Sparre Andersen theorem~\cite{sparreandersen1954}, yielding a fixed, infinite-mean exponent with limited dynamic range over a practical number of rows and an exponential cutoff once the opposite boundary is reached), symmetric single-column splitters and funnel-fed arrays with vertical drop sections, were set aside on the basis of model predictions whose reliability Section~\ref{sec:sim} calls into question.
+
+The present measurement has several limitations. It consists of a single trial of 853 particles, and the late stages received few particles (21 at stage 4 and 7 at stage 5), so their retention fractions are weakly determined and the homogeneity result rests principally on stage 3. Repeated trials would resolve whether the stage-3 departure is systematic, provide a direct estimate of run-to-run variance that does not rely on the assumption of independent particles, and narrow the confidence interval on $\alpha$. Truncation to five stages renders aggregate quantities, such as the share held by the largest 20\%, dependent on the terminal bin value.
+
+%=====================================================================
+\section{Conclusion}
+A cascade of identical quincunx stages, each divided by a knife edge, transforms a sequence of approximately Gaussian dispersions into a power-law distribution. The number of stages traversed is geometric, and fixed bin values on a geometric scale map this to $P(X\ge x)=x^{-\alpha}$ with $\alpha=\ln\bigl(1/(1-p)\bigr)/\ln b$. A five-stage laser-cut acrylic apparatus produced an approximately linear log--log survival function with $\hat\alpha=1.82$ (95\% CI 1.70--1.96) for a single trial of 853 particles, exceeding the design value of 1.16 owing to a retention fraction of 0.663 rather than 0.5. Stage retention fractions were similar but not statistically identical. A rigid-disc simulation predicted the qualitative form of the output but not the retention fraction, which ranged from 0.01 to 0.37 across contact parameters against an observed 0.66. Clogging at the constrictions, operator-dependent feed and compliant knife supports were identified as the principal deficiencies of the present apparatus; wider constrictions with enlarged peg arrays, a channel depth matched to the particle diameter, a fixed-orifice feed and rigidly located knife edges are proposed. The power-law form is thus a structural consequence of the cascade, whereas the exponent requires experimental calibration of the knife positions.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

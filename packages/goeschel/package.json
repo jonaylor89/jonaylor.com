@@ -1,0 +1,20 @@
+{
+	"name": "@jonaylor/goeschel",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./Viewer.astro",
+		"./bins": "./bins.ts",
+		"./compact-svg": "./compact-svg.ts"
+	},
+	"dependencies": {
+		"three": "^0.170.0"
+	},
+	"devDependencies": {
+		"@types/three": "^0.170.0"
+	},
+	"peerDependencies": {
+		"astro": ">=5"
+	}
+}

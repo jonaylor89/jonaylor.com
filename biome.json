@@ -15,6 +15,7 @@
 			"apps/redirects/**",
 			"apps/weiterleitung-inbound/**",
 			"packages/download-gate/**",
+			"packages/goeschel/**",
 			"*.json",
 			"*.ts",
 			"*.js"

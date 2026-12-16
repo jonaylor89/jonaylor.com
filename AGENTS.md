@@ -5,7 +5,7 @@
 ## Linting & Formatting
 - This monorepo uses **Biome** (not ESLint) for ultra-fast linting and formatting.
 - Before committing: run `pnpm lint` to check for issues, `pnpm lint:fix` to auto-fix, and `pnpm format` to format code.
-- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, `apps/weiterleitung-inbound`, and `packages/download-gate`.
+- Biome checks are configured in `biome.json` at the root and apply to `apps/site`, `apps/intheloopstudio`, `apps/rvamusiccalendar`, `apps/rvaremix`, `apps/redirects`, `apps/weiterleitung-inbound`, `packages/download-gate`, and `packages/goeschel`.
 - Other workspace apps (`bryansbirthday`, `fuego`, `paperclock`, `parlo`, `pngdb`, `pokemon-yellow`, `saintjohn`) are excluded from root Biome checks.
 
 ## Main site (apps/site)
@@ -14,6 +14,10 @@
   1. `pnpm --filter site lint` - Check for linting issues
   2. `pnpm --filter site build` - Ensure build passes
   3. `pnpm --filter site test` - Run Playwright tests
+
+## Goeschel Board (packages/goeschel)
+- `packages/goeschel` is the 3D viewer embedded in the Goeschel Board blog post on jonaylor.com.
+- The post's download box gives away `apps/site/public/goeschel-board/goeschel-board-files.zip` (DXFs and build guide) for an email (hub app slug `goeschel-board`). The paper PDF is `apps/site/public/goeschel-board/paper.pdf`.
 
 ## Redirects worker (apps/redirects)
 - Cloudflare Worker serving domain redirects, release download links, and Obtainium configs.

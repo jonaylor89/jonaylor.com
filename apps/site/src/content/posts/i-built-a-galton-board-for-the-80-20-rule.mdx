@@ -1,0 +1,42 @@
+---
+title: "I Built a Galton Board for the 80/20 Rule"
+date: "2026-12-15"
+subtitle: "bell curves add / power laws survive / a knife edge at the median"
+tags: [fat-tails, pareto, probability, galton-board, manim, woodworking, making]
+coverImage: "../../assets/images/posts/goeschel-board-image-6.jpg"
+coverImageAlt: "The acrylic Goeschel Board standing on a desk: five Galton stages in a staircase, steel balls piled in the first bins"
+---
+
+import GoeschelViewer from "@jonaylor/goeschel";
+import GoeschelDownload from "../../components/mdx/GoeschelDownload.astro";
+
+I recently learned that the thing with the pegs and the little balls that falls into a bell curve is called a quincunx or [Galton board](https://en.wikipedia.org/wiki/Galton_board). I've seen loads of these things, but never knew it had a name. As some of you who know me will know (or those who are patient with me yapping) I'm somewhat of a fan of probability distributions; most likely caused by reading too much [Nassim Taleb](https://www.amazon.com/Statistical-Consequences-Fat-Tails-Preasymptotics/dp/B0CD8X5YC5). I've written about about fat tails before, both for [trading bot backtests](/blog/algo-backtests-are-lying-to-you) and for [mass surveillance](/blog/flock-cameras-and-the-convexity-of-mass-surveillance), so something I've been tinkering with the past year or so is: can you make one of those board for the _other_ distribution?
+
+The bell curve is the one everyone learns in standard education but fat tailed distributions are what tend to be more practical. Wealth, follower counts, city sizes, book sales, startup outcomes. A few big values and a lot small values. That's a [Pareto distribution](https://en.wikipedia.org/wiki/Pareto_distribution), and as far as I could tell nobody's made a Galton board for it.
+
+I designed one, animated it, built a big wooden one, and then a small acrylic one. And I'm calling it a **Goeschel board** (because I can). There's a video that walks through all of it, for those who are nerds which'll let me keep this post brief.
+
+<Callout type="info">
+If you want and EXTRA nerdy version, I published a more formal explaination of the Goeschel Board at [https://jonaylor.com/goeschel-board/paper.pdf](/goeschel-board/paper.pdf)
+</Callout>
+
+<YouTube id="NZP_k-Q90Nw" title="I Built a Machine to Explain the 80/20 Rule" />
+
+# How Does It Work
+
+Pareto distributions can be thought of as survival curves so I designed the board in a way that there's multiple stages and a certain percentage of balls "survive" to make it to the next stage. To do that, I use a bunch of miniture quincunxes to get a normal distribution at the bottom of each stage then I added a divider to move a percentage of balls to the next. From there it recurses until the last stage.
+
+The first version I made was using wood and metal BBs which turned out to be a very humbling experience with how expensive it was and how much finesse it too to get the quality level I wanted. The difficulty in making something as simple as a wooden board with quarter inch dowel pegs and glued on square dowel dividers was a reminder of how much harder and expensive hardware is from software development. 
+
+![original wooden Goeschel Board](../../assets/images/posts/goeschel-board-image-4.jpg)
+
+While that worked as a PoC, I ended up creating an acrylic version of the board that was much smaller, cheaper, easier to test, etc. Astra 6.3 made a little interactive model of that smaller acrylic version that you can play with.
+
+<GoeschelViewer />
+
+<GoeschelDownload />
+
+
+## Closing Thoughts
+
+Building this was great. It's nice to build things with wood and real materials again and the distribution stuff is interesting. I've become the "probability" guy for some people who send me instragram reels of people building similar projects modeling probability distributions and I 100% encourage anyone to do that. Claude and codex are insanely good at helping out with the frustrating stuff in hardware in ways you won't expect. For example, claude gave me PDFs that I could print out and glue onto my plywood so I'd know where to position everything so I didn't have to spend an hour making a million measurement. Additionally, Astra 6.3 edited nearly that entire youtube video. I took the videos and did a voice over (yes that really is me talking) and it 1) made the animations with [Manim](https://www.manim.community/) 2) created the storyboard (although I gave it the general outlight for how I wanted the video to flow) 3) cut all the clips to the right spot and spliced them together 4) removed all my filler words and weird pauses 5) added music with Suno. That's mind blowing.
