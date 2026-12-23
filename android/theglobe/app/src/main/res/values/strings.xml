@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">The Globe</string>
+    <string name="app_tagline">Your Self-Hosted Stage</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_tv">TV Shows</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_server">Server</string>
+    <string name="widget_queue_description">Live download queue summary and active speeds from The Globe.</string>
+    <string name="widget_upcoming_description">Active Jellyfin, Plex, and Tautulli playback streams from The Globe.</string>
+    <string name="widget_speeds_description">Live download and upload throughput across your clients.</string>
+</resources>

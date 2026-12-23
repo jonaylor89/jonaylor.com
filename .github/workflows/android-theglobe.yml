@@ -1,0 +1,35 @@
+name: The Globe Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/theglobe/**"
+      - ".github/workflows/android-theglobe.yml"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/theglobe/**"
+      - ".github/workflows/android-theglobe.yml"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android-apk.yml
+    secrets: inherit
+    with:
+      app: theglobe
+      display-name: The Globe
+      asset-name: TheGlobe
+      tag-prefix: theglobe-v
+      java-version: "25"
+      android-platform: "37.0"
+      build-tools: 36.0.0
+      checks: :core:model:test testDebugUnitTest lintDebug

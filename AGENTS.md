@@ -34,9 +34,10 @@
 - Use Dart formatting and Flutter analysis, not Biome, for Flutter source.
 
 ## Android apps (android/*)
-- Each app (`paperclock`, `saintjohn`, `parlo`, `mypeople`) is an independent Gradle project with its own wrapper, version catalog, and JDK; run `./gradlew` from the app directory.
-- Paper Clock, Parlo, and MyPeople CI call the reusable `.github/workflows/android-apk.yml`; Saint John has its own PR check and signed release workflow (`.github/workflows/android-saintjohn.yml`).
+- Each app (`paperclock`, `saintjohn`, `parlo`, `mypeople`, `theglobe`) is an independent Gradle project with its own wrapper, version catalog, and JDK; run `./gradlew` from the app directory.
+- Paper Clock, Parlo, MyPeople, and The Globe CI call the reusable `.github/workflows/android-apk.yml`; Saint John has its own PR check and signed release workflow (`.github/workflows/android-saintjohn.yml`).
 - Parlo QA: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (JDK 17, SDK platform 35).
+- The Globe QA: `./gradlew :core:model:test testDebugUnitTest lintDebug assembleDebug assembleRelease` (JDK 25+, SDK platform 37.0, build-tools 36.0.0).
 
 ## Python CLI (cli/mypeople)
 - Independent uv project, outside pnpm/Turbo. Use its `.python-version` and `uv.lock`.

@@ -13,6 +13,7 @@
 		"mypeople": "cd cli/mypeople && uv run --locked mypeople",
 		"android:mypeople:build": "cd android/mypeople && ./gradlew assembleDebug",
 		"android:parlo:build": "cd android/parlo && ./gradlew assembleDebug",
+		"android:theglobe:build": "cd android/theglobe && ./gradlew assembleDebug",
 		"macos:fuego:build": "cd macos/fuego && xcodebuild -project Fuego.xcodeproj -scheme Fuego -configuration Debug CODE_SIGNING_ALLOWED=NO build",
 		"macos:mypeople:build": "cd macos/mypeople && xcodebuild -project MyPeople.xcodeproj -scheme MyPeople -configuration Debug CODE_SIGNING_ALLOWED=NO build",
 		"macos:mypeople:check": "cd macos/mypeople/MyPeopleKit && swift test",

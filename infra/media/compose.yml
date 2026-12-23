@@ -3,7 +3,7 @@ name: media
 # Images are pinned to immutable digests; update deliberately, separately from migration.
 services:
   jellyfin:
-    image: jellyfin/jellyfin@sha256:333b647716631443a43c7fabac4b0c46b4e2f036bad19547e00958f10f721b85
+    image: jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
     restart: unless-stopped
     user: "${PUID:?Set PUID}:${PGID:?Set PGID}"
     environment:
@@ -41,7 +41,7 @@ services:
           create_host_path: false
 
   transmission:
-    image: ghcr.io/linuxserver/transmission@sha256:25e04da44850ac03f93c9a2cfc4275c67ff0973e49eca48b459b06e0b45d7b82
+    image: ghcr.io/linuxserver/transmission@sha256:4b6f09cc5c6664182f957b8fa2096e80e56f53cc9fde2da6ea2ea10a848fd582
     restart: unless-stopped
     environment:
       PUID: ${PUID}
@@ -62,7 +62,7 @@ services:
           create_host_path: false
 
   sonarr:
-    image: ghcr.io/linuxserver/sonarr@sha256:21c1c3d52248589bb064f5adafec18cad45812d7a01d317472955eef051e619b
+    image: ghcr.io/linuxserver/sonarr@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
     restart: unless-stopped
     environment:
       PUID: ${PUID}
@@ -83,7 +83,7 @@ services:
           create_host_path: false
 
   radarr:
-    image: ghcr.io/linuxserver/radarr@sha256:ca43905eaf2dd11425efdcfe184892e43806b1ae0a830440c825cecbc2629cfb
+    image: lscr.io/linuxserver/radarr@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994
     restart: unless-stopped
     environment:
       PUID: ${PUID}
@@ -104,7 +104,7 @@ services:
           create_host_path: false
 
   prowlarr:
-    image: ghcr.io/linuxserver/prowlarr@sha256:a8fe7b9c502f979146b6d0f22438b825c38e068241bb8a708c473062dffdbb03
+    image: lscr.io/linuxserver/prowlarr@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
     restart: unless-stopped
     environment:
       PUID: ${PUID}
@@ -116,5 +116,69 @@ services:
       - type: bind
         source: ${APPDATA_DIR}/prowlarr
         target: /config
+        bind:
+          create_host_path: false
+
+  lidarr:
+    image: ghcr.io/linuxserver/lidarr@sha256:840da67c4cb3994238e3d05002851a0ff8f311eb0a37e622720b1e909ee987c9
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    ports:
+      - "${BIND_ADDRESS}:8686:8686"
+    volumes:
+      - type: bind
+        source: ${APPDATA_DIR}/lidarr
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDIA_DIR}
+        target: /data
+        bind:
+          create_host_path: false
+
+  bazarr:
+    image: ghcr.io/linuxserver/bazarr@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    ports:
+      - "${BIND_ADDRESS}:6767:6767"
+    volumes:
+      - type: bind
+        source: ${APPDATA_DIR}/bazarr
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDIA_DIR}/tv
+        target: /data/tv
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDIA_DIR}/movies
+        target: /data/movies
+        bind:
+          create_host_path: false
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
+    init: true
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    environment:
+      TZ: ${TZ}
+      PORT: "5055"
+    ports:
+      - "${BIND_ADDRESS}:5055:5055"
+    volumes:
+      - type: bind
+        source: ${APPDATA_DIR}/seerr
+        target: /app/config
         bind:
           create_host_path: false

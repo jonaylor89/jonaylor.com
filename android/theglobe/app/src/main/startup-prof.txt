@@ -1,0 +1,5 @@
+HSPLcom/theglobe/app/GlobeApplication;->onCreate()V
+HSPLcom/theglobe/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/theglobe/core/designsystem/GlobeThemeKt;->GlobeTheme(**)**
+HSPLcom/theglobe/core/ui/GlobeAdaptiveShellKt;->GlobeAdaptiveShell(**)**
+HSPLcom/theglobe/feature/dashboard/DashboardScreenKt;->DashboardScreen(**)**
