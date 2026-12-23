@@ -74,7 +74,7 @@ if [[ "$action" == --check ]]; then
 fi
 
 mkdir -p "$APPDATA_DIR/jellyfin/config" "$APPDATA_DIR/jellyfin/cache"
-for service in transmission sonarr radarr prowlarr; do
+for service in transmission sonarr radarr prowlarr lidarr bazarr seerr; do
   mkdir -p "$APPDATA_DIR/$service"
 done
 for directory in tv movies music downloads; do

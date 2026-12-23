@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Self-hosted media stacks accessed over Tailscale / LAN / Pi-hole DNS commonly use
+         private HTTP endpoints (Tailscale WireGuard encrypts transport end-to-end). -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
